@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#173e36">
   <meta name="description" content="Compare the monthly cost of 전세 and 월세 using your deposit, expected interest, and rent conversion rate.">
   <title>전세 vs. 월세 · Rent comparison</title>
-  <link rel="stylesheet" href="./styles.css?v=2">
-  <script type="module" src="./app.js?v=2"></script>
+  <link rel="stylesheet" href="./styles.css?v=3">
+  <script type="module" src="./app.js?v=3"></script>
 </head>
 <body>
   <main class="page">
@@ -38,20 +38,28 @@
           <div>
             <label for="annual-return">Annual savings return</label>
             <div class="field">
-              <input id="annual-return" name="annualReturn" type="text" inputmode="decimal" value="4"
+              <input id="annual-return" name="annualReturn" type="number" min="0" step="any" inputmode="decimal" value="4"
                      autocomplete="off" spellcheck="false" aria-describedby="annual-return-error annual-return-unit">
               <span aria-hidden="true">%</span>
               <span id="annual-return-unit" class="sr-only">Percent per year</span>
+              <div class="rate-stepper">
+                <button type="button" data-step="1" aria-controls="annual-return" aria-label="Increase annual savings return by 1 percentage point">▴</button>
+                <button type="button" data-step="-1" aria-controls="annual-return" aria-label="Decrease annual savings return by 1 percentage point">▾</button>
+              </div>
             </div>
             <p class="error" id="annual-return-error"></p>
           </div>
           <div>
             <label for="conversion-rate">Annual conversion rate</label>
             <div class="field">
-              <input id="conversion-rate" name="conversionRate" type="text" inputmode="decimal" value="6"
+              <input id="conversion-rate" name="conversionRate" type="number" min="0" step="any" inputmode="decimal" value="6"
                      autocomplete="off" spellcheck="false" aria-describedby="conversion-rate-error conversion-rate-unit conversion-note">
               <span aria-hidden="true">%</span>
               <span id="conversion-rate-unit" class="sr-only">Percent per year</span>
+              <div class="rate-stepper">
+                <button type="button" data-step="1" aria-controls="conversion-rate" aria-label="Increase annual conversion rate by 1 percentage point">▴</button>
+                <button type="button" data-step="-1" aria-controls="conversion-rate" aria-label="Decrease annual conversion rate by 1 percentage point">▾</button>
+              </div>
             </div>
             <p class="error" id="conversion-rate-error"></p>
           </div>

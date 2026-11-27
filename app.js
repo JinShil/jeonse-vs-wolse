@@ -93,6 +93,28 @@ function updateComparison() {
   showVerdict(result.jeonseCost, result.wolseCost);
 }
 
+function stepRate(input, direction) {
+  const value = parseRate(input.value) === null ? "0" : input.value;
+  // A one-point step changes only the whole part, even for a rate like 4.125%.
+  const [whole, fraction] = value.split(".");
+  const next = BigInt(whole || "0") + BigInt(direction);
+  const suffix = fraction ? "." + fraction : "";
+  input.value = next < 0n || input.value.startsWith("-") ? "0" : String(next) + suffix;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
+for (const button of form.querySelectorAll(".rate-stepper button")) {
+  const input = document.getElementById(button.getAttribute("aria-controls"));
+  button.addEventListener("click", () => stepRate(input, button.dataset.step));
+}
+for (const input of [annualReturn, conversionRate]) {
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    stepRate(input, event.key === "ArrowUp" ? 1 : -1);
+  });
+}
+
 // Keep the editing caret stable while typing, then group the digits for reading.
 deposit.addEventListener("focus", () => {
   const amount = parseDeposit(deposit.value);
