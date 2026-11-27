@@ -6,15 +6,15 @@
   <meta name="theme-color" content="#173e36">
   <meta name="description" content="Compare the monthly cost of 전세 and 월세 using your deposit, expected interest, and rent conversion rate.">
   <title>전세 vs. 월세 · Rent comparison</title>
-  <link rel="stylesheet" href="./styles.css">
-  <script type="module" src="./app.js"></script>
+  <link rel="stylesheet" href="./styles.css?v=2">
+  <script type="module" src="./app.js?v=2"></script>
 </head>
 <body>
   <main class="page">
     <header class="intro">
       <div class="title-line">
         <span class="app-mark" aria-hidden="true"></span>
-        <h1><span lang="ko">전세</span> <span class="versus">vs.</span> <span lang="ko">월세</span></h1>
+        <h1><span class="jeonse" lang="ko">전세</span> <span class="versus">vs.</span> <span class="wolse" lang="ko">월세</span></h1>
       </div>
       <p>Compare rent with the interest your deposit could earn to find the lower monthly cost.</p>
     </header>
@@ -91,14 +91,14 @@
           <h3>Effective monthly costs</h3>
           <dl class="cost-list">
             <div class="cost-row">
-              <dt><span lang="ko">전세</span> <span class="cost-description">Forgone interest</span></dt>
+              <dt><span class="jeonse" lang="ko">전세</span> <span class="cost-description">Forgone interest</span></dt>
               <dd>
                 <span id="jeonse-cost">—</span>
                 <span class="cost-track" aria-hidden="true"><span id="jeonse-bar"></span></span>
               </dd>
             </div>
             <div class="cost-row">
-              <dt><span lang="ko">월세</span> <span class="cost-description">Rent + forgone interest</span></dt>
+              <dt><span class="wolse" lang="ko">월세</span> <span class="cost-description">Rent + forgone interest</span></dt>
               <dd>
                 <span id="wolse-cost">—</span>
                 <span class="cost-track" aria-hidden="true"><span id="wolse-bar"></span></span>
@@ -112,6 +112,7 @@
             <p>Both deposits are assumed to come from your savings and to be returned in full. Money held as a deposit costs you the interest it could have earned.</p>
             <p><strong lang="ko">전세</strong> costs one month of forgone interest on the full deposit. <strong lang="ko">월세</strong> costs one month of forgone interest on the smaller deposit, plus rent on the difference.</p>
             <p>Each calculation uses the annual rate divided by 12. The verdict compares the two monthly totals rounded to whole won.</p>
+            <p>The indicator shifts toward blue when <span lang="ko">전세</span> is cheaper and toward orange when <span lang="ko">월세</span> is cheaper. At break-even, the two colors blend equally.</p>
           </div>
         </details>
       </section>

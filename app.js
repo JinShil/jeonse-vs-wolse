@@ -2,6 +2,10 @@ import { compareLeases, monthlyAmount, parseDeposit, parseRate } from "./calcula
 
 const form = document.getElementById("lease-form");
 const { deposit, annualReturn, conversionRate, share } = form.elements;
+const calculator = document.querySelector(".calculator");
+const palette = getComputedStyle(calculator);
+const jeonseColor = palette.getPropertyValue("--jeonse-rgb").split(",").map(Number);
+const wolseColor = palette.getPropertyValue("--wolse-rgb").split(",").map(Number);
 const won = new Intl.NumberFormat("en-US", { style: "currency", currency: "KRW" });
 const digits = new Intl.NumberFormat("en-US");
 
@@ -21,6 +25,7 @@ function showError(input, invalid, message) {
 
 function showVerdict(jeonseCost, wolseCost) {
   if (jeonseCost === null || wolseCost === null) {
+    calculator.style.removeProperty("--indicator-color");
     setText("verdict-label", "Check the highlighted inputs.");
     setText("savings", "—");
     setText("period", "");
@@ -28,6 +33,14 @@ function showVerdict(jeonseCost, wolseCost) {
   }
 
   const difference = wolseCost - jeonseCost;
+  const higherCost = difference > 0n ? wolseCost : jeonseCost;
+  // A tie gives each color half the weight. A free option gets its full color.
+  const relativeSaving = higherCost === 0n ? 0 : Number(difference * 10000n / higherCost) / 10000;
+  const jeonseWeight = (1 + relativeSaving) / 2;
+  const channels = jeonseColor.map((jeonse, i) =>
+    Math.round(wolseColor[i] + (jeonse - wolseColor[i]) * jeonseWeight));
+  calculator.style.setProperty("--indicator-color", "rgb(" + channels.join(", ") + ")");
+
   if (difference === 0n) {
     setText("verdict-label", "Both options cost the same.");
     setText("savings", formatWon(0n));
