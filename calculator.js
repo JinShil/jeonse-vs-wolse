@@ -1,9 +1,12 @@
-export function parseDeposit(text) {
+export function parseWon(text) {
   const value = text.trim().replace(/^₩\s*/, "");
   if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)$/.test(value)) return null;
+  return BigInt(value.replaceAll(",", ""));
+}
 
-  const amount = BigInt(value.replaceAll(",", ""));
-  return amount > 0n ? amount : null;
+export function parseDeposit(text) {
+  const amount = parseWon(text);
+  return amount === 0n ? null : amount;
 }
 
 export function parseRate(text) {
@@ -24,20 +27,9 @@ export function monthlyAmount(principal, rate) {
   return roundRatio(principal * rate.units, 1200n * rate.scale);
 }
 
-export function compareLeases(deposit, annualReturn, conversionRate, depositShare) {
-  const wolseDeposit = deposit === null ? null : roundRatio(deposit * BigInt(depositShare), 100n);
-  const convertedDeposit = deposit === null ? null : deposit - wolseDeposit;
-  const monthlyRent = monthlyAmount(convertedDeposit, conversionRate);
-  const jeonseCost = monthlyAmount(deposit, annualReturn);
-  let wolseCost = null;
-
-  if (monthlyRent !== null && jeonseCost !== null) {
-    // Give interest and rent a common denominator so their sum is rounded only once.
-    const interest = wolseDeposit * annualReturn.units * conversionRate.scale;
-    const rent = convertedDeposit * conversionRate.units * annualReturn.scale;
-    const divisor = 1200n * annualReturn.scale * conversionRate.scale;
-    wolseCost = roundRatio(interest + rent, divisor);
-  }
-
-  return { wolseDeposit, monthlyRent, jeonseCost, wolseCost };
+export function compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent) {
+  const jeonseCost = monthlyAmount(jeonseDeposit, annualReturn);
+  const wolseInterest = monthlyAmount(wolseDeposit, annualReturn);
+  const wolseCost = wolseInterest === null || monthlyRent === null ? null : wolseInterest + monthlyRent;
+  return { jeonseCost, wolseCost };
 }

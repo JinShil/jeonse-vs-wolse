@@ -4,10 +4,10 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173e36">
-  <meta name="description" content="Compare the monthly cost of 전세 and 월세 using your deposit, expected interest, and rent conversion rate.">
+  <meta name="description" content="Compare the monthly cost of 전세 and 월세 using your savings return, the deposits, and monthly rent.">
   <title>전세 vs. 월세 · Rent comparison</title>
-  <link rel="stylesheet" href="./styles.css?v=4">
-  <script type="module" src="./app.js?v=3"></script>
+  <link rel="stylesheet" href="./styles.css?v=5">
+  <script type="module" src="./app.js?v=4"></script>
 </head>
 <body>
   <main class="page">
@@ -22,7 +22,7 @@
     <div class="calculator">
       <form id="lease-form" class="panel inputs" aria-labelledby="inputs-title" novalidate>
         <h2 id="inputs-title">Lease inputs</h2>
-        <p class="intro-note">Edit the example values to match your lease.</p>
+        <p class="intro-note">Drag the sliders or type the amounts from your lease.</p>
 
         <div class="deposit-fields">
           <div>
@@ -51,35 +51,32 @@
         </div>
 
         <div class="split" role="group" aria-label="월세 deposit and rent">
-          <label for="conversion-rate">Annual conversion rate</label>
-          <div class="field rate-field">
-            <input id="conversion-rate" name="conversionRate" type="number" min="0" step="any" inputmode="decimal" value="6"
-                   autocomplete="off" spellcheck="false" aria-describedby="conversion-rate-error conversion-rate-unit conversion-note">
-            <span aria-hidden="true">%</span>
-            <span id="conversion-rate-unit" class="sr-only">Percent per year</span>
-            <div class="rate-stepper">
-              <button type="button" data-step="1" aria-controls="conversion-rate" aria-label="Increase annual conversion rate by 1 percentage point">▴</button>
-              <button type="button" data-step="-1" aria-controls="conversion-rate" aria-label="Decrease annual conversion rate by 1 percentage point">▾</button>
+          <div class="amount-slider">
+            <div class="slider-heading">
+              <label for="wolse-deposit-slider"><span lang="ko">월세</span> deposit</label>
+              <div class="field slider-amount">
+                <span aria-hidden="true">₩</span>
+                <input id="wolse-deposit" name="wolseDeposit" type="text" inputmode="numeric" value="150,000,000"
+                       autocomplete="off" spellcheck="false" aria-label="Exact 월세 deposit in won" aria-describedby="wolse-deposit-error">
+              </div>
             </div>
+            <input id="wolse-deposit-slider" type="range" min="0" max="300000000" step="1000000" value="150000000" aria-valuetext="₩150,000,000">
+            <div class="scale" aria-hidden="true"><span>₩0</span><span id="wolse-deposit-maximum">₩300,000,000</span></div>
+            <p class="error" id="wolse-deposit-error"></p>
           </div>
-          <p class="error" id="conversion-rate-error"></p>
-          <p class="conversion-note" id="conversion-note"></p>
-          <div class="split-heading">
-            <label for="deposit-share"><span lang="ko">월세</span> deposit share</label>
-            <span class="share-value" id="share-value" aria-hidden="true">50%</span>
+          <div class="amount-slider">
+            <div class="slider-heading">
+              <label for="monthly-rent-slider">Monthly rent</label>
+              <div class="field slider-amount">
+                <span aria-hidden="true">₩</span>
+                <input id="monthly-rent" name="monthlyRent" type="text" inputmode="numeric" value="750,000"
+                       autocomplete="off" spellcheck="false" aria-label="Exact monthly rent in won" aria-describedby="monthly-rent-error">
+              </div>
+            </div>
+            <input id="monthly-rent-slider" type="range" min="0" max="3000000" step="10000" value="750000" aria-valuetext="₩750,000">
+            <div class="scale" aria-hidden="true"><span>₩0</span><span id="monthly-rent-maximum">₩3,000,000</span></div>
+            <p class="error" id="monthly-rent-error"></p>
           </div>
-          <input id="deposit-share" name="share" type="range" min="0" max="100" step="1" value="50">
-          <div class="scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
-          <dl class="split-amounts">
-            <div>
-              <dt><span lang="ko">월세</span> deposit</dt>
-              <dd id="wolse-deposit">—</dd>
-            </div>
-            <div>
-              <dt>Monthly rent</dt>
-              <dd id="monthly-rent">—</dd>
-            </div>
-          </dl>
         </div>
       </form>
 
@@ -115,7 +112,7 @@
           <summary>How are the costs calculated?</summary>
           <div class="method-content">
             <p>Both deposits are assumed to come from your savings and to be returned in full. Money held as a deposit costs you the interest it could have earned.</p>
-            <p><strong lang="ko">전세</strong> costs one month of forgone interest on the full deposit. <strong lang="ko">월세</strong> costs one month of forgone interest on the smaller deposit, plus rent on the difference.</p>
+            <p><strong lang="ko">전세</strong> costs one month of forgone interest on its deposit. <strong lang="ko">월세</strong> costs one month of forgone interest on its own deposit plus the monthly rent you select.</p>
             <p>Each calculation uses the annual rate divided by 12. The verdict compares the two monthly totals rounded to whole won.</p>
             <p>The indicator shifts toward blue when <span lang="ko">전세</span> is cheaper and toward orange when <span lang="ko">월세</span> is cheaper. At break-even, the two colors blend equally.</p>
           </div>

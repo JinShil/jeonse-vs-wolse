@@ -1,7 +1,7 @@
-import { compareLeases, monthlyAmount, parseDeposit, parseRate } from "./calculator.js";
+import { compareLeases, parseDeposit, parseRate, parseWon } from "./calculator.js?v=2";
 
 const form = document.getElementById("lease-form");
-const { deposit, annualReturn, conversionRate, share } = form.elements;
+const { deposit, annualReturn, wolseDeposit, monthlyRent } = form.elements;
 const calculator = document.querySelector(".calculator");
 const palette = getComputedStyle(calculator);
 const jeonseColor = palette.getPropertyValue("--jeonse-rgb").split(",").map(Number);
@@ -68,29 +68,58 @@ function showBars(jeonseCost, wolseCost) {
 function updateComparison() {
   const amount = parseDeposit(deposit.value);
   const savingsRate = parseRate(annualReturn.value);
-  const rentRate = parseRate(conversionRate.value);
+  const wolseAmount = parseWon(wolseDeposit.value);
+  const rent = parseWon(monthlyRent.value);
   showError(deposit, amount === null, "Enter a deposit of at least ₩1 in whole won.");
   showError(annualReturn, savingsRate === null, "Enter a percentage of zero or more.");
-  showError(conversionRate, rentRate === null, "Enter a percentage of zero or more.");
+  showError(wolseDeposit, wolseAmount === null, "Enter a deposit of ₩0 or more in whole won.");
+  showError(monthlyRent, rent === null, "Enter monthly rent of ₩0 or more in whole won.");
 
-  const rentPerTenMillion = monthlyAmount(10_000_000n, rentRate);
-  const conversionNote = rentPerTenMillion === null ? ""
-    : "For every ₩10,000,000 less in deposit, monthly rent rises by " + formatWon(rentPerTenMillion) + ".";
-  setText("conversion-note", conversionNote);
-
-  const result = compareLeases(amount, savingsRate, rentRate, share.value);
-  const shareText = share.value + "%";
-  share.style.setProperty("--share", shareText);
-  const shareDescription = shareText + " of the 전세 deposit";
-  share.setAttribute("aria-valuetext", result.wolseDeposit === null
-    ? shareDescription : shareDescription + ", " + formatWon(result.wolseDeposit));
-  setText("share-value", shareText);
-  setText("wolse-deposit", formatWon(result.wolseDeposit));
-  setText("monthly-rent", formatWon(result.monthlyRent));
+  const result = compareLeases(amount, savingsRate, wolseAmount, rent);
   setText("jeonse-cost", formatWon(result.jeonseCost));
   setText("wolse-cost", formatWon(result.wolseCost));
   showBars(result.jeonseCost, result.wolseCost);
   showVerdict(result.jeonseCost, result.wolseCost);
+}
+
+function bindAmountSlider(input) {
+  const slider = document.getElementById(input.id + "-slider");
+  const initialMaximum = BigInt(slider.max);
+  const initialStep = BigInt(slider.step);
+  const ticks = initialMaximum / initialStep;
+  let wonPerStep = initialStep;
+  let wonPerUnit = 1n;
+
+  function display(amount) {
+    const position = amount === null ? 0n : (amount + wonPerStep / 2n) / wonPerStep;
+    slider.value = String(position * wonPerStep / wonPerUnit);
+    slider.style.setProperty("--progress", (100 * Number(position) / Number(ticks)) + "%");
+    slider.setAttribute("aria-valuetext", amount === null ? "Choose an amount in won" : formatWon(amount));
+  }
+
+  function syncFromEntry() {
+    const amount = parseWon(input.value);
+    if (amount !== null) {
+      // Expand the scale for larger quotes. Dragging keeps that scale fixed.
+      const spans = (amount + initialMaximum - 1n) / initialMaximum;
+      wonPerStep = initialStep * (spans > 1n ? spans : 1n);
+    }
+    const maximum = ticks * wonPerStep;
+    // Native ranges use floating-point numbers. Use tick units for enormous quotes.
+    wonPerUnit = maximum > BigInt(Number.MAX_SAFE_INTEGER) ? wonPerStep : 1n;
+    slider.max = String(maximum / wonPerUnit);
+    slider.step = String(wonPerStep / wonPerUnit);
+    setText(input.id + "-maximum", formatWon(maximum));
+    display(amount);
+  }
+
+  slider.addEventListener("input", () => {
+    const amount = BigInt(slider.value) * wonPerUnit;
+    input.value = digits.format(amount);
+    display(amount);
+  });
+  input.addEventListener("input", syncFromEntry);
+  syncFromEntry();
 }
 
 function stepRate(input, direction) {
@@ -107,23 +136,27 @@ for (const button of form.querySelectorAll(".rate-stepper button")) {
   const input = document.getElementById(button.getAttribute("aria-controls"));
   button.addEventListener("click", () => stepRate(input, button.dataset.step));
 }
-for (const input of [annualReturn, conversionRate]) {
-  input.addEventListener("keydown", (event) => {
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-    event.preventDefault();
-    stepRate(input, event.key === "ArrowUp" ? 1 : -1);
+annualReturn.addEventListener("keydown", (event) => {
+  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+  event.preventDefault();
+  stepRate(annualReturn, event.key === "ArrowUp" ? 1 : -1);
+});
+
+// Select the ungrouped amount for editing and restore digit grouping on blur.
+for (const input of [deposit, wolseDeposit, monthlyRent]) {
+  input.addEventListener("focus", () => {
+    const amount = parseWon(input.value);
+    if (amount === null) return;
+    input.value = String(amount);
+    input.select();
+  });
+  input.addEventListener("blur", () => {
+    const amount = parseWon(input.value);
+    if (amount !== null) input.value = digits.format(amount);
   });
 }
-
-// Keep the editing caret stable while typing, then group the digits for reading.
-deposit.addEventListener("focus", () => {
-  const amount = parseDeposit(deposit.value);
-  if (amount !== null) deposit.value = amount.toString();
-});
-deposit.addEventListener("blur", () => {
-  const amount = parseDeposit(deposit.value);
-  if (amount !== null) deposit.value = digits.format(amount);
-});
+bindAmountSlider(wolseDeposit);
+bindAmountSlider(monthlyRent);
 form.addEventListener("input", updateComparison);
 form.addEventListener("submit", (event) => event.preventDefault());
 updateComparison();
