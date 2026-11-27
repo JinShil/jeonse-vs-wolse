@@ -92,7 +92,12 @@ h3 { font-size: 1.06rem; }
   line-height: 1.55;
 }
 .intro-note { margin-top: .35rem; }
-.deposit-field { margin-top: 1.6rem; }
+.deposit-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: 1rem;
+  margin-top: 1.6rem;
+}
 label { display: block; font-size: .94rem; font-weight: 620; }
 .field {
   display: flex;
@@ -123,16 +128,10 @@ label { display: block; font-size: .94rem; font-weight: 620; }
 .field:has([aria-invalid="true"]) { border-color: #a73024; }
 .error { margin-top: .35rem; color: #982e24; font-size: .9rem; line-height: 1.4; }
 .error:empty { display: none; }
-.rate-fields {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1rem;
-  margin-top: 1.2rem;
-}
-.rate-fields .field { padding-right: 0; }
-.rate-fields input[type="number"] { appearance: textfield; }
-.rate-fields input::-webkit-inner-spin-button,
-.rate-fields input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.rate-field { padding-right: 0; }
+.rate-field input { appearance: textfield; }
+.rate-field input::-webkit-inner-spin-button,
+.rate-field input::-webkit-outer-spin-button { appearance: none; margin: 0; }
 .rate-stepper {
   display: grid;
   align-self: stretch;
@@ -157,7 +156,7 @@ label { display: block; font-size: .94rem; font-weight: 620; }
 .conversion-note:empty { display: none; }
 
 .split { margin-top: 1.45rem; padding-top: 1.35rem; border-top: 1px solid var(--line); }
-.split-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+.split-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 1.2rem; }
 .split-heading label { font-size: 1.03rem; }
 .share-value {
   padding: .22rem .6rem;
@@ -307,7 +306,6 @@ input[type="range"]::-moz-range-thumb {
 }
 @media (max-width: 27rem) {
   .app-mark { width: 2.4rem; height: 2.4rem; padding-bottom: .48rem; }
-  .rate-fields { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
 }
 @media (forced-colors: active) {
   input[type="range"] { appearance: auto; }

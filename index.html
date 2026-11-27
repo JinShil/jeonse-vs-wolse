@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#173e36">
   <meta name="description" content="Compare the monthly cost of 전세 and 월세 using your deposit, expected interest, and rent conversion rate.">
   <title>전세 vs. 월세 · Rent comparison</title>
-  <link rel="stylesheet" href="./styles.css?v=3">
+  <link rel="stylesheet" href="./styles.css?v=4">
   <script type="module" src="./app.js?v=3"></script>
 </head>
 <body>
@@ -24,20 +24,19 @@
         <h2 id="inputs-title">Lease inputs</h2>
         <p class="intro-note">Edit the example values to match your lease.</p>
 
-        <div class="deposit-field">
-          <label for="jeonse-deposit"><span lang="ko">전세</span> deposit <span class="sr-only">in won</span></label>
-          <div class="field">
-            <span aria-hidden="true">₩</span>
-            <input id="jeonse-deposit" name="deposit" type="text" inputmode="numeric" value="300,000,000"
-                   autocomplete="off" spellcheck="false" aria-describedby="jeonse-deposit-error">
+        <div class="deposit-fields">
+          <div>
+            <label for="jeonse-deposit"><span lang="ko">전세</span> deposit <span class="sr-only">in won</span></label>
+            <div class="field">
+              <span aria-hidden="true">₩</span>
+              <input id="jeonse-deposit" name="deposit" type="text" inputmode="numeric" value="300,000,000"
+                     autocomplete="off" spellcheck="false" aria-describedby="jeonse-deposit-error">
+            </div>
+            <p class="error" id="jeonse-deposit-error"></p>
           </div>
-          <p class="error" id="jeonse-deposit-error"></p>
-        </div>
-
-        <div class="rate-fields">
           <div>
             <label for="annual-return">Annual savings return</label>
-            <div class="field">
+            <div class="field rate-field">
               <input id="annual-return" name="annualReturn" type="number" min="0" step="any" inputmode="decimal" value="4"
                      autocomplete="off" spellcheck="false" aria-describedby="annual-return-error annual-return-unit">
               <span aria-hidden="true">%</span>
@@ -49,24 +48,22 @@
             </div>
             <p class="error" id="annual-return-error"></p>
           </div>
-          <div>
-            <label for="conversion-rate">Annual conversion rate</label>
-            <div class="field">
-              <input id="conversion-rate" name="conversionRate" type="number" min="0" step="any" inputmode="decimal" value="6"
-                     autocomplete="off" spellcheck="false" aria-describedby="conversion-rate-error conversion-rate-unit conversion-note">
-              <span aria-hidden="true">%</span>
-              <span id="conversion-rate-unit" class="sr-only">Percent per year</span>
-              <div class="rate-stepper">
-                <button type="button" data-step="1" aria-controls="conversion-rate" aria-label="Increase annual conversion rate by 1 percentage point">▴</button>
-                <button type="button" data-step="-1" aria-controls="conversion-rate" aria-label="Decrease annual conversion rate by 1 percentage point">▾</button>
-              </div>
-            </div>
-            <p class="error" id="conversion-rate-error"></p>
-          </div>
         </div>
-        <p class="conversion-note" id="conversion-note"></p>
 
-        <div class="split">
+        <div class="split" role="group" aria-label="월세 deposit and rent">
+          <label for="conversion-rate">Annual conversion rate</label>
+          <div class="field rate-field">
+            <input id="conversion-rate" name="conversionRate" type="number" min="0" step="any" inputmode="decimal" value="6"
+                   autocomplete="off" spellcheck="false" aria-describedby="conversion-rate-error conversion-rate-unit conversion-note">
+            <span aria-hidden="true">%</span>
+            <span id="conversion-rate-unit" class="sr-only">Percent per year</span>
+            <div class="rate-stepper">
+              <button type="button" data-step="1" aria-controls="conversion-rate" aria-label="Increase annual conversion rate by 1 percentage point">▴</button>
+              <button type="button" data-step="-1" aria-controls="conversion-rate" aria-label="Decrease annual conversion rate by 1 percentage point">▾</button>
+            </div>
+          </div>
+          <p class="error" id="conversion-rate-error"></p>
+          <p class="conversion-note" id="conversion-note"></p>
           <div class="split-heading">
             <label for="deposit-share"><span lang="ko">월세</span> deposit share</label>
             <span class="share-value" id="share-value" aria-hidden="true">50%</span>
