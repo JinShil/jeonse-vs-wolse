@@ -1,0 +1,94 @@
+import { compareLeases, monthlyAmount, parseDeposit, parseRate } from "./calculator.js";
+
+const form = document.getElementById("lease-form");
+const { deposit, annualReturn, conversionRate, share } = form.elements;
+const won = new Intl.NumberFormat("en-US", { style: "currency", currency: "KRW" });
+const digits = new Intl.NumberFormat("en-US");
+
+function setText(id, text) {
+  const element = document.getElementById(id);
+  if (element.textContent !== text) element.textContent = text;
+}
+
+function formatWon(amount) {
+  return amount === null ? "—" : won.format(amount);
+}
+
+function showError(input, invalid, message) {
+  input.setAttribute("aria-invalid", String(invalid));
+  setText(input.id + "-error", invalid ? message : "");
+}
+
+function showVerdict(jeonseCost, wolseCost) {
+  if (jeonseCost === null || wolseCost === null) {
+    setText("verdict-label", "Check the highlighted inputs.");
+    setText("savings", "—");
+    setText("period", "");
+    return;
+  }
+
+  const difference = wolseCost - jeonseCost;
+  if (difference === 0n) {
+    setText("verdict-label", "Both options cost the same.");
+    setText("savings", formatWon(0n));
+    setText("period", "difference per month");
+    return;
+  }
+
+  setText("verdict-label", difference > 0n ? "전세 saves" : "월세 saves");
+  setText("savings", formatWon(difference > 0n ? difference : -difference));
+  setText("period", "per month");
+}
+
+function showBars(jeonseCost, wolseCost) {
+  // The longer bar sets the scale for both options.
+  let maximum = 0n;
+  if (jeonseCost !== null && wolseCost !== null) {
+    maximum = jeonseCost > wolseCost ? jeonseCost : wolseCost;
+  }
+  for (const [id, cost] of [["jeonse-bar", jeonseCost], ["wolse-bar", wolseCost]]) {
+    const percentage = maximum === 0n ? 0 : Number(cost * 10000n / maximum) / 100;
+    document.getElementById(id).style.width = percentage + "%";
+  }
+}
+
+function updateComparison() {
+  const amount = parseDeposit(deposit.value);
+  const savingsRate = parseRate(annualReturn.value);
+  const rentRate = parseRate(conversionRate.value);
+  showError(deposit, amount === null, "Enter a deposit of at least ₩1 in whole won.");
+  showError(annualReturn, savingsRate === null, "Enter a percentage of zero or more.");
+  showError(conversionRate, rentRate === null, "Enter a percentage of zero or more.");
+
+  const rentPerTenMillion = monthlyAmount(10_000_000n, rentRate);
+  const conversionNote = rentPerTenMillion === null ? ""
+    : "For every ₩10,000,000 less in deposit, monthly rent rises by " + formatWon(rentPerTenMillion) + ".";
+  setText("conversion-note", conversionNote);
+
+  const result = compareLeases(amount, savingsRate, rentRate, share.value);
+  const shareText = share.value + "%";
+  share.style.setProperty("--share", shareText);
+  const shareDescription = shareText + " of the 전세 deposit";
+  share.setAttribute("aria-valuetext", result.wolseDeposit === null
+    ? shareDescription : shareDescription + ", " + formatWon(result.wolseDeposit));
+  setText("share-value", shareText);
+  setText("wolse-deposit", formatWon(result.wolseDeposit));
+  setText("monthly-rent", formatWon(result.monthlyRent));
+  setText("jeonse-cost", formatWon(result.jeonseCost));
+  setText("wolse-cost", formatWon(result.wolseCost));
+  showBars(result.jeonseCost, result.wolseCost);
+  showVerdict(result.jeonseCost, result.wolseCost);
+}
+
+// Keep the editing caret stable while typing, then group the digits for reading.
+deposit.addEventListener("focus", () => {
+  const amount = parseDeposit(deposit.value);
+  if (amount !== null) deposit.value = amount.toString();
+});
+deposit.addEventListener("blur", () => {
+  const amount = parseDeposit(deposit.value);
+  if (amount !== null) deposit.value = digits.format(amount);
+});
+form.addEventListener("input", updateComparison);
+form.addEventListener("submit", (event) => event.preventDefault());
+updateComparison();

@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#173e36">
+  <meta name="description" content="Compare the monthly cost of 전세 and 월세 using your deposit, expected interest, and rent conversion rate.">
+  <title>전세 vs. 월세 · Rent comparison</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main class="page">
+    <header class="intro">
+      <div class="title-line">
+        <span class="app-mark" aria-hidden="true"></span>
+        <h1><span lang="ko">전세</span> <span class="versus">vs.</span> <span lang="ko">월세</span></h1>
+      </div>
+      <p>Compare rent with the interest your deposit could earn to find the lower monthly cost.</p>
+    </header>
+
+    <div class="calculator">
+      <form id="lease-form" class="panel inputs" aria-labelledby="inputs-title" novalidate>
+        <h2 id="inputs-title">Lease inputs</h2>
+        <p class="intro-note">Edit the example values to match your lease.</p>
+
+        <div class="deposit-field">
+          <label for="jeonse-deposit"><span lang="ko">전세</span> deposit <span class="sr-only">in won</span></label>
+          <div class="field">
+            <span aria-hidden="true">₩</span>
+            <input id="jeonse-deposit" name="deposit" type="text" inputmode="numeric" value="300,000,000"
+                   autocomplete="off" spellcheck="false" aria-describedby="jeonse-deposit-error">
+          </div>
+          <p class="error" id="jeonse-deposit-error"></p>
+        </div>
+
+        <div class="rate-fields">
+          <div>
+            <label for="annual-return">Annual savings return</label>
+            <div class="field">
+              <input id="annual-return" name="annualReturn" type="text" inputmode="decimal" value="4"
+                     autocomplete="off" spellcheck="false" aria-describedby="annual-return-error annual-return-unit">
+              <span aria-hidden="true">%</span>
+              <span id="annual-return-unit" class="sr-only">Percent per year</span>
+            </div>
+            <p class="error" id="annual-return-error"></p>
+          </div>
+          <div>
+            <label for="conversion-rate">Annual conversion rate</label>
+            <div class="field">
+              <input id="conversion-rate" name="conversionRate" type="text" inputmode="decimal" value="6"
+                     autocomplete="off" spellcheck="false" aria-describedby="conversion-rate-error conversion-rate-unit conversion-note">
+              <span aria-hidden="true">%</span>
+              <span id="conversion-rate-unit" class="sr-only">Percent per year</span>
+            </div>
+            <p class="error" id="conversion-rate-error"></p>
+          </div>
+        </div>
+        <p class="conversion-note" id="conversion-note"></p>
+
+        <div class="split">
+          <div class="split-heading">
+            <label for="deposit-share"><span lang="ko">월세</span> deposit share</label>
+            <span class="share-value" id="share-value" aria-hidden="true">50%</span>
+          </div>
+          <input id="deposit-share" name="share" type="range" min="0" max="100" step="1" value="50">
+          <div class="scale" aria-hidden="true"><span>0%</span><span>100%</span></div>
+          <dl class="split-amounts">
+            <div>
+              <dt><span lang="ko">월세</span> deposit</dt>
+              <dd id="wolse-deposit">—</dd>
+            </div>
+            <div>
+              <dt>Monthly rent</dt>
+              <dd id="monthly-rent">—</dd>
+            </div>
+          </dl>
+        </div>
+      </form>
+
+      <section class="panel comparison" aria-labelledby="comparison-title">
+        <div class="summary">
+          <h2 id="comparison-title">Monthly comparison</h2>
+          <p class="verdict" role="status" aria-live="polite" aria-atomic="true">
+            <span id="verdict-label"></span>
+            <span class="savings" id="savings">—</span>
+            <span class="period" id="period"></span>
+          </p>
+        </div>
+        <div class="costs">
+          <h3>Effective monthly costs</h3>
+          <dl class="cost-list">
+            <div class="cost-row">
+              <dt><span lang="ko">전세</span> <span class="cost-description">Forgone interest</span></dt>
+              <dd>
+                <span id="jeonse-cost">—</span>
+                <span class="cost-track" aria-hidden="true"><span id="jeonse-bar"></span></span>
+              </dd>
+            </div>
+            <div class="cost-row">
+              <dt><span lang="ko">월세</span> <span class="cost-description">Rent + forgone interest</span></dt>
+              <dd>
+                <span id="wolse-cost">—</span>
+                <span class="cost-track" aria-hidden="true"><span id="wolse-bar"></span></span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <details class="method">
+          <summary>How are the costs calculated?</summary>
+          <div class="method-content">
+            <p>Both deposits are assumed to come from your savings and to be returned in full. Money held as a deposit costs you the interest it could have earned.</p>
+            <p><strong lang="ko">전세</strong> costs one month of forgone interest on the full deposit. <strong lang="ko">월세</strong> costs one month of forgone interest on the smaller deposit, plus rent on the difference.</p>
+            <p>Each calculation uses the annual rate divided by 12. The verdict compares the two monthly totals rounded to whole won.</p>
+          </div>
+        </details>
+      </section>
+    </div>
+    <noscript><p>Enable JavaScript to calculate and compare the monthly costs.</p></noscript>
+  </main>
+</body>
+</html>
