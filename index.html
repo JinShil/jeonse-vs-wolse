@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173e36">
-  <meta name="description" content="Compare the monthly cost of 전세 and 월세 using your savings return, the deposits, and monthly rent.">
+  <meta name="description" content="Compare the monthly cost of 전세 and 월세 using the deposits, monthly rent, and APY on your savings.">
   <title>전세 vs. 월세 · Rent comparison</title>
   <link rel="stylesheet" href="./styles.css?v=5">
   <script type="module" src="./app.js?v=4"></script>
@@ -35,15 +35,15 @@
             <p class="error" id="jeonse-deposit-error"></p>
           </div>
           <div>
-            <label for="annual-return">Annual savings return</label>
+            <label for="annual-return">APY</label>
             <div class="field rate-field">
               <input id="annual-return" name="annualReturn" type="number" min="0" step="any" inputmode="decimal" value="4"
                      autocomplete="off" spellcheck="false" aria-describedby="annual-return-error annual-return-unit">
               <span aria-hidden="true">%</span>
-              <span id="annual-return-unit" class="sr-only">Percent per year</span>
+              <span id="annual-return-unit" class="sr-only">Annual percentage yield on your savings, entered as a percentage.</span>
               <div class="rate-stepper">
-                <button type="button" data-step="1" aria-controls="annual-return" aria-label="Increase annual savings return by 1 percentage point">▴</button>
-                <button type="button" data-step="-1" aria-controls="annual-return" aria-label="Decrease annual savings return by 1 percentage point">▾</button>
+                <button type="button" data-step="1" aria-controls="annual-return" aria-label="Increase APY by 1 percentage point">▴</button>
+                <button type="button" data-step="-1" aria-controls="annual-return" aria-label="Decrease APY by 1 percentage point">▾</button>
               </div>
             </div>
             <p class="error" id="annual-return-error"></p>
@@ -113,7 +113,7 @@
           <div class="method-content">
             <p>Both deposits are assumed to come from your savings and to be returned in full. Money held as a deposit costs you the interest it could have earned.</p>
             <p><strong lang="ko">전세</strong> costs one month of forgone interest on its deposit. <strong lang="ko">월세</strong> costs one month of forgone interest on its own deposit plus the monthly rent you select.</p>
-            <p>Each calculation uses the annual rate divided by 12. The verdict compares the two monthly totals rounded to whole won.</p>
+            <p>The calculator spreads the interest implied by your annual percentage yield (APY) evenly over 12 months. The verdict compares the two monthly totals rounded to whole won.</p>
             <p>The indicator shifts toward blue when <span lang="ko">전세</span> is cheaper and toward orange when <span lang="ko">월세</span> is cheaper. At break-even, the two colors blend equally.</p>
           </div>
         </details>

@@ -1,15 +1,15 @@
 # 전세 vs. 월세
 
-A browser calculator for comparing the effective monthly costs of two Korean rental arrangements. Enter the 전세 (jeonse) deposit and the annual return you could earn on your savings. Set the 월세 (wolse) deposit and monthly rent independently using the two sliders, or type the exact amounts from an offer. [Open the calculator](https://jinshil.github.io/jeonse-vs-wolse/)
+A browser calculator for comparing the effective monthly costs of two Korean rental arrangements. Enter the 전세 (jeonse) deposit and the annual percentage yield (APY) on your savings. Set the 월세 (wolse) deposit and monthly rent independently using the two sliders, or type the exact amounts from an offer. [Open the calculator](https://jinshil.github.io/jeonse-vs-wolse/)
 
 ## How the comparison works
 
-The calculator assumes that you fund both deposits from savings and receive them back in full. The example starts with a ₩300,000,000 전세 deposit, a 4% annual savings return, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent.
+The calculator assumes that you fund both deposits from savings and receive them back in full. The example starts with a ₩300,000,000 전세 deposit, a 4% APY, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent.
 
-| Monthly amount | Calculation using annual percentages |
+| Monthly amount | Calculation using APY as a percentage |
 | --- | --- |
-| 전세 cost | 전세 deposit × savings return ÷ 1,200 |
-| 월세 cost | 월세 deposit × savings return ÷ 1,200 + selected monthly rent |
+| 전세 cost | 전세 deposit × APY ÷ 1,200 |
+| 월세 cost | 월세 deposit × APY ÷ 1,200 + selected monthly rent |
 
 In the example, 전세 costs ₩1,000,000 per month and 월세 costs ₩1,250,000. Keeping the 월세 deposit fixed and lowering monthly rent to ₩500,000 brings the two options to break-even. Below that rent, 월세 is cheaper. The verdict compares totals rounded to whole won.
 
