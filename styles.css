@@ -94,7 +94,7 @@ h3 { font-size: 1.06rem; }
 .intro-note { margin-top: .35rem; }
 .deposit-fields {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
   gap: 1rem;
   margin-top: 1.6rem;
 }
@@ -128,17 +128,17 @@ label { display: block; font-size: .94rem; font-weight: 620; }
 .field:has([aria-invalid="true"]) { border-color: #a73024; }
 .error { margin-top: .35rem; color: #982e24; font-size: .9rem; line-height: 1.4; }
 .error:empty { display: none; }
-.rate-field { padding-right: 0; }
-.rate-field input { appearance: textfield; }
-.rate-field input::-webkit-inner-spin-button,
-.rate-field input::-webkit-outer-spin-button { appearance: none; margin: 0; }
-.rate-stepper {
+.stepper-field { padding-right: 0; }
+.stepper-field input[type="number"] { appearance: textfield; }
+.stepper-field input::-webkit-inner-spin-button,
+.stepper-field input::-webkit-outer-spin-button { appearance: none; margin: 0; }
+.stepper {
   display: grid;
   align-self: stretch;
   flex: 0 0 2.25rem;
   border-left: 1px solid var(--line);
 }
-.rate-stepper button {
+.stepper button {
   min-height: 1.5rem;
   padding: 0;
   border: 0;
@@ -148,10 +148,11 @@ label { display: block; font-size: .94rem; font-weight: 620; }
   line-height: 1;
   cursor: pointer;
 }
-.rate-stepper button:first-child { border-radius: 0 .5rem 0 0; }
-.rate-stepper button + button { border-top: 1px solid var(--line); border-radius: 0 0 .5rem 0; }
-.rate-stepper button:is(:hover, :focus-visible) { background: #e2ebe5; }
-.rate-stepper button:focus-visible { outline-offset: -3px; }
+.stepper button:first-child { border-radius: 0 .5rem 0 0; }
+.stepper button + button { border-top: 1px solid var(--line); border-radius: 0 0 .5rem 0; }
+.stepper button[aria-disabled="true"] { color: #778681; cursor: default; }
+.stepper button:not([aria-disabled="true"]):is(:hover, :focus-visible) { background: #e2ebe5; }
+.stepper button:focus-visible { outline-offset: -3px; }
 .split { margin-top: 1.45rem; padding-top: 1.35rem; border-top: 1px solid var(--line); }
 .amount-slider + .amount-slider { margin-top: 1.5rem; }
 .slider-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }

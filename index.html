@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#173e36">
   <meta name="description" content="Compare the monthly cost of 전세 and 월세 using the deposits, monthly rent, and APY on your savings.">
   <title>전세 vs. 월세 · Rent comparison</title>
-  <link rel="stylesheet" href="./styles.css?v=5">
-  <script type="module" src="./app.js?v=4"></script>
+  <link rel="stylesheet" href="./styles.css?v=6">
+  <script type="module" src="./app.js?v=5"></script>
 </head>
 <body>
   <main class="page">
@@ -27,21 +27,25 @@
         <div class="deposit-fields">
           <div>
             <label for="jeonse-deposit"><span lang="ko">전세</span> deposit <span class="sr-only">in won</span></label>
-            <div class="field">
+            <div class="field stepper-field">
               <span aria-hidden="true">₩</span>
               <input id="jeonse-deposit" name="deposit" type="text" inputmode="numeric" value="300,000,000"
                      autocomplete="off" spellcheck="false" aria-describedby="jeonse-deposit-error">
+              <div class="stepper">
+                <button type="button" data-step="1" aria-controls="jeonse-deposit" aria-label="Increase 전세 deposit by 10,000,000 won">▴</button>
+                <button type="button" data-step="-1" aria-controls="jeonse-deposit" aria-label="Decrease 전세 deposit by 10,000,000 won">▾</button>
+              </div>
             </div>
             <p class="error" id="jeonse-deposit-error"></p>
           </div>
           <div>
             <label for="annual-return">APY</label>
-            <div class="field rate-field">
+            <div class="field stepper-field">
               <input id="annual-return" name="annualReturn" type="number" min="0" step="any" inputmode="decimal" value="4"
                      autocomplete="off" spellcheck="false" aria-describedby="annual-return-error annual-return-unit">
               <span aria-hidden="true">%</span>
               <span id="annual-return-unit" class="sr-only">Annual percentage yield on your savings, entered as a percentage.</span>
-              <div class="rate-stepper">
+              <div class="stepper">
                 <button type="button" data-step="1" aria-controls="annual-return" aria-label="Increase APY by 1 percentage point">▴</button>
                 <button type="button" data-step="-1" aria-controls="annual-return" aria-label="Decrease APY by 1 percentage point">▾</button>
               </div>

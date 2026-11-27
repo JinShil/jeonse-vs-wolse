@@ -2,6 +2,8 @@ import { compareLeases, parseDeposit, parseRate, parseWon } from "./calculator.j
 
 const form = document.getElementById("lease-form");
 const { deposit, annualReturn, wolseDeposit, monthlyRent } = form.elements;
+const depositStep = 10_000_000n;
+const depositDown = form.querySelector('button[aria-controls="jeonse-deposit"][data-step="-1"]');
 const calculator = document.querySelector(".calculator");
 const palette = getComputedStyle(calculator);
 const jeonseColor = palette.getPropertyValue("--jeonse-rgb").split(",").map(Number);
@@ -74,6 +76,7 @@ function updateComparison() {
   showError(annualReturn, savingsRate === null, "Enter a percentage of zero or more.");
   showError(wolseDeposit, wolseAmount === null, "Enter a deposit of ₩0 or more in whole won.");
   showError(monthlyRent, rent === null, "Enter monthly rent of ₩0 or more in whole won.");
+  depositDown.setAttribute("aria-disabled", String(amount === null || amount <= depositStep));
 
   const result = compareLeases(amount, savingsRate, wolseAmount, rent);
   setText("jeonse-cost", formatWon(result.jeonseCost));
@@ -122,6 +125,14 @@ function bindAmountSlider(input) {
   syncFromEntry();
 }
 
+function stepDeposit(input, direction) {
+  const amount = parseDeposit(input.value) ?? 0n;
+  const next = amount + BigInt(direction) * depositStep;
+  if (next <= 0n) return;
+  input.value = document.activeElement === input ? String(next) : digits.format(next);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
+}
+
 function stepRate(input, direction) {
   const value = parseRate(input.value) === null ? "0" : input.value;
   // A one-point step changes only the whole part, even for a rate like 4.125%.
@@ -132,15 +143,16 @@ function stepRate(input, direction) {
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-for (const button of form.querySelectorAll(".rate-stepper button")) {
-  const input = document.getElementById(button.getAttribute("aria-controls"));
-  button.addEventListener("click", () => stepRate(input, button.dataset.step));
+for (const [input, step] of [[deposit, stepDeposit], [annualReturn, stepRate]]) {
+  for (const button of form.querySelectorAll(`.stepper button[aria-controls="${input.id}"]`)) {
+    button.addEventListener("click", () => step(input, button.dataset.step));
+  }
+  input.addEventListener("keydown", (event) => {
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    event.preventDefault();
+    step(input, event.key === "ArrowUp" ? 1 : -1);
+  });
 }
-annualReturn.addEventListener("keydown", (event) => {
-  if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-  event.preventDefault();
-  stepRate(annualReturn, event.key === "ArrowUp" ? 1 : -1);
-});
 
 // Select the ungrouped amount for editing and restore digit grouping on blur.
 for (const input of [deposit, wolseDeposit, monthlyRent]) {
