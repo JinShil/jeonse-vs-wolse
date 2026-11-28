@@ -1,5 +1,7 @@
-import { compareLeases, loanPrincipal, monthlyAmount, parseApy, parseDeposit, parseRate, parseWon } from "./calculator.js?v=5";
-import { chooseLanguage, translations } from "./translations.js?v=8";
+import {
+  brokerageFee, compareLeases, loanPrincipal, monthlyAmount, parseApy, parseDeposit, parseRate, parseWon,
+} from "./calculator.js?v=6";
+import { chooseLanguage, translations } from "./translations.js?v=9";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
@@ -17,10 +19,14 @@ for (const element of document.querySelectorAll("[data-i18n]")) {
 }
 
 const form = document.getElementById("lease-form");
-const { deposit, annualReturn, loanAmount, loanRate, wolseDeposit, monthlyRent } = form.elements;
+const {
+  deposit, annualReturn, loanAmount, loanRate, wolseDeposit, monthlyRent, jeonseBrokerageRate, wolseBrokerageRate,
+} = form.elements;
 const methodDetails = document.querySelector(".method");
 const amountInputs = [deposit, loanAmount, wolseDeposit, monthlyRent];
 const savedInputs = [...amountInputs, annualReturn, loanRate];
+const brokerageRateInputs = [jeonseBrokerageRate, wolseBrokerageRate];
+const customBrokerageRateInputs = new Set();
 const storageKey = "jeonse-vs-wolse:state:v1";
 const depositStep = 10_000_000n;
 const rentButtonStep = 100_000n;
@@ -63,6 +69,28 @@ function rentSliderMaximum(jeonseDeposit, savingsRate) {
 function showError(input, invalid, message) {
   input.setAttribute("aria-invalid", String(invalid));
   setText(input.id + "-error", invalid ? message : "");
+}
+
+function showBrokerageFee(input, outputId, depositAmount, rent = 0n) {
+  const usesCustomRate = customBrokerageRateInputs.has(input);
+  const rate = usesCustomRate ? parseRate(input.value) : null;
+  const invalid = input.validity.badInput || (usesCustomRate && input.value !== "" && rate === null);
+  const result = brokerageFee(depositAmount, rent, rate);
+  const maxRate = result === null ? "" : formatRate(result.maxRateTenths);
+  input.max = maxRate;
+  if (!usesCustomRate && input.value !== maxRate) input.value = maxRate;
+
+  let limit = "";
+  if (result !== null) {
+    const rateLabel = result.rateCapped ? messages.brokerageRateCapped : messages.brokerageRateLimit;
+    limit = rateLabel.replace("{rate}", maxRate);
+    if (result.wonCap !== null) {
+      limit += " · " + messages.brokerageWonCap.replace("{amount}", formatWon(result.wonCap));
+    }
+  }
+  setText(input.id + "-limit", limit);
+  showError(input, invalid, messages.brokerageRateError);
+  setText(outputId, formatWon(invalid ? null : (result?.fee ?? null)));
 }
 
 function showVerdict(jeonseCost, wolseCost) {
@@ -125,6 +153,8 @@ function updateComparison() {
   monthlyRentDown.setAttribute("aria-disabled", String(rent === null || rent < rentButtonStep));
   syncWolseDeposit(wolseAmount, amount);
   syncMonthlyRent(rent, rentSliderMaximum(amount, savingsRate));
+  showBrokerageFee(jeonseBrokerageRate, "jeonse-brokerage-fee", amount);
+  showBrokerageFee(wolseBrokerageRate, "wolse-brokerage-fee", wolseAmount, rent);
 
   const result = compareLeases(amount, savingsRate, wolseAmount, rent, { amount: loanLimit, rate: borrowingRate });
   setText("jeonse-monthly-return", formatWon(monthlyAmount(amount, savingsRate)));
@@ -242,6 +272,11 @@ function restoreWidgetState() {
   for (const input of savedInputs) {
     if (typeof state[input.name] === "string") input.value = state[input.name];
   }
+  for (const input of brokerageRateInputs) {
+    if (typeof state[input.name] !== "string") continue;
+    input.value = state[input.name];
+    if (input.value !== "") customBrokerageRateInputs.add(input);
+  }
   for (const input of amountInputs) formatAmountInput(input);
   formatApyInput();
   if (typeof state.methodOpen === "boolean") methodDetails.open = state.methodOpen;
@@ -249,6 +284,9 @@ function restoreWidgetState() {
 
 function saveWidgetState() {
   const state = Object.fromEntries(savedInputs.map(input => [input.name, input.value]));
+  for (const input of customBrokerageRateInputs) {
+    if (input.value !== "") state[input.name] = input.value;
+  }
   state.methodOpen = methodDetails.open;
   try {
     localStorage.setItem(storageKey, JSON.stringify(state));
@@ -267,6 +305,14 @@ for (const input of amountInputs) {
     input.select();
   });
   input.addEventListener("blur", () => formatAmountInput(input));
+}
+for (const input of brokerageRateInputs) {
+  input.addEventListener("input", () => customBrokerageRateInputs.add(input));
+  input.addEventListener("blur", () => {
+    if (input.value === "" && !input.validity.badInput && customBrokerageRateInputs.delete(input)) {
+      updateComparison();
+    }
+  });
 }
 const syncWolseDeposit = bindAmountSlider(wolseDeposit);
 const syncMonthlyRent = bindAmountSlider(monthlyRent);

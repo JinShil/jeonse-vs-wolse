@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compareLeases, parseApy, parseDeposit, parseRate, parseWon } from "../calculator.js";
+import { brokerageFee, compareLeases, parseApy, parseDeposit, parseRate, parseWon } from "../calculator.js";
 
 const exampleDeposit = 300_000_000n;
 
@@ -119,4 +119,47 @@ test("incomplete inputs clear only the totals that use them", () => {
   assert.deepEqual(compare(0n, 750_000n, "4", null), { jeonseCost: null, wolseCost: 750_000n });
   assert.deepEqual(compare(null, 750_000n), { jeonseCost: 1_000_000n, wolseCost: null });
   assert.deepEqual(compare(150_000_000n, null), { jeonseCost: 1_000_000n, wolseCost: null });
+});
+
+test("residential brokerage uses the rate and won cap for the transaction bracket", () => {
+  for (const [deposit, maxRateTenths, wonCap, fee] of [
+    [49_999_999n, 5n, 200_000n, 200_000n],
+    [50_000_000n, 4n, 300_000n, 200_000n],
+    [99_999_999n, 4n, 300_000n, 300_000n],
+    [100_000_000n, 3n, null, 300_000n],
+    [599_999_999n, 3n, null, 1_799_999n],
+    [600_000_000n, 4n, null, 2_400_000n],
+    [1_199_999_999n, 4n, null, 4_799_999n],
+    [1_200_000_000n, 5n, null, 6_000_000n],
+    [1_499_999_999n, 5n, null, 7_499_999n],
+    [1_500_000_000n, 6n, null, 9_000_000n],
+  ]) {
+    assert.deepEqual(brokerageFee(deposit), { maxRateTenths, wonCap, rateCapped: false, fee });
+  }
+});
+
+test("Wolse brokerage switches from 70 to 100 months of rent at the 50-million-won threshold", () => {
+  const deposit = 10_000_000n;
+  assert.equal(brokerageFee(deposit, 399_999n).fee, 189_999n);
+  assert.equal(brokerageFee(deposit, 400_000n).fee, 200_000n);
+  assert.equal(brokerageFee(150_000_000n, 750_000n).fee, 675_000n);
+  assert.equal(brokerageFee(0n, 0n).fee, 0n);
+});
+
+test("brokerage allows exact lower rates and applies both legal limits to the fee", () => {
+  const deposit = 500_000_000n;
+  assert.equal(brokerageFee(deposit, 0n, parseRate("0.257")).fee, 1_285_000n);
+  assert.equal(brokerageFee(deposit, 0n, parseRate("0")).fee, 0n);
+  assert.deepEqual(brokerageFee(deposit, 0n, parseRate("0.30000001")), {
+    maxRateTenths: 3n, wonCap: null, rateCapped: true, fee: 1_500_000n,
+  });
+  assert.equal(brokerageFee(49_000_000n, 0n, parseRate("0.45")).fee, 200_000n);
+  assert.equal(brokerageFee(80_000_000n, 0n, parseRate("0.39")).fee, 300_000n);
+  assert.equal(brokerageFee(80_000_000n, 0n, parseRate("0.32")).fee, 256_000n);
+});
+
+test("brokerage requires valid deposits and rent", () => {
+  assert.equal(brokerageFee(null), null);
+  assert.equal(brokerageFee(0n, null), null);
+  assert.equal(brokerageFee(-1n), null);
 });

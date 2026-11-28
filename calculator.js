@@ -61,3 +61,28 @@ export function compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthly
   const wolseCost = wolseDepositCost === null || monthlyRent === null ? null : wolseDepositCost + monthlyRent;
   return { jeonseCost, wolseCost };
 }
+
+// Residential lease limits from Article 20 and Appendix 1 of the Korean brokerage regulations.
+const smallLeaseThreshold = 50_000_000n;
+const brokerageBands = [
+  { minimum: 1_500_000_000n, maxRateTenths: 6n },
+  { minimum: 1_200_000_000n, maxRateTenths: 5n },
+  { minimum: 600_000_000n, maxRateTenths: 4n },
+  { minimum: 100_000_000n, maxRateTenths: 3n },
+  { minimum: smallLeaseThreshold, maxRateTenths: 4n, wonCap: 300_000n },
+  { minimum: 0n, maxRateTenths: 5n, wonCap: 200_000n },
+];
+
+export function brokerageFee(deposit, monthlyRent = 0n, negotiatedRate = null) {
+  if (deposit === null || monthlyRent === null || deposit < 0n || monthlyRent < 0n) return null;
+
+  const amountAt100 = deposit + monthlyRent * 100n;
+  const transactionAmount = amountAt100 < smallLeaseThreshold ? deposit + monthlyRent * 70n : amountAt100;
+  const { maxRateTenths, wonCap = null } = brokerageBands.find(band => transactionAmount >= band.minimum);
+  const rateCapped = negotiatedRate !== null && negotiatedRate.units * 10n > maxRateTenths * negotiatedRate.scale;
+  const rate = negotiatedRate === null || rateCapped ? { units: maxRateTenths, scale: 10n } : negotiatedRate;
+
+  // Drop fractional won so the whole-won amount stays within the limit.
+  const fee = transactionAmount * rate.units / (100n * rate.scale);
+  return { maxRateTenths, wonCap, rateCapped, fee: wonCap !== null && fee > wonCap ? wonCap : fee };
+}

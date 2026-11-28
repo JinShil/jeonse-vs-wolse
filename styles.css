@@ -111,7 +111,7 @@ h3 { font-size: 1.06rem; }
 .loan-fields { margin-top: .75rem; }
 .loan-fields > div { flex: 1; min-width: min(100%, 7.25rem); }
 .loan-fields > :first-child { min-width: min(100%, 11.5rem); }
-.loan-interest-fields {
+.loan-interest-fields, .brokerage-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .75rem;
@@ -119,6 +119,8 @@ h3 { font-size: 1.06rem; }
 }
 .loan-interest-fields > div { display: flex; flex-direction: column; }
 .loan-interest-fields label { flex: 1; }
+.brokerage-limit { margin-top: .35rem; color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.brokerage-limit:empty { display: none; }
 label { display: block; font-size: .94rem; font-weight: 620; }
 .field {
   display: flex;
@@ -314,6 +316,7 @@ input[type="range"]::-moz-range-thumb {
 .method[open] summary::after { transform: rotate(225deg); }
 .method-content { padding-bottom: 1.25rem; font-size: .94rem; }
 .method-content p + p { margin-top: .65rem; }
+.method-content a { color: var(--forest); text-underline-offset: .15em; }
 .sr-only {
   position: absolute;
   width: 1px;

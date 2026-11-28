@@ -16,6 +16,12 @@ In the example, 전세 costs ₩1,708,333 per month and 월세 costs ₩1,375,00
 
 The 월세 deposit slider ends at the 전세 deposit and moves in ₩1,000,000 steps, with a shorter final step when needed. The monthly rent slider ends at twice the monthly interest on the 전세 deposit, rounded up to a ₩10,000 increment with a ₩10,000 minimum. When APY is zero or unavailable, the rent slider uses the 3.5% example APY to set its range. You can type an exact amount above either slider’s limit.
 
+## Residential brokerage fees
+
+Each lease shows the tenant’s one-time brokerage fee before VAT using Korea’s national residential lease caps. For 전세, the transaction amount is the deposit. For 월세, it is the deposit plus 100 times monthly rent. If that sum is below ₩50,000,000, the calculator uses 70 times monthly rent instead. The applicable city or provincial ordinance sets the local ceiling within the national limits. [Article 20 and Appendix 1 schedule](https://www.myhome.go.kr/hws/portal/cont/selectHouseBrokerageFeeView.do)
+
+The default rate follows the transaction bracket. You can enter a negotiated rate and clear it to restore the default. The calculator applies the bracket’s rate ceiling and any fixed fee cap, then rounds down to whole won. At the opening values, both rates default to 0.3%, resulting in a ₩1,500,000 fee for 전세 and ₩675,000 for 월세.
+
 ## Local preview and tests
 
 From the repository root, start a static server and open [the local calculator](http://localhost:8000/).
