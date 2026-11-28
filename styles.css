@@ -133,7 +133,8 @@ h3 { font-size: 1.06rem; }
   font-weight: 650;
   font-variant-numeric: tabular-nums;
 }
-label { display: block; font-size: .94rem; font-weight: 620; }
+label, .rate-source { display: block; font-size: .94rem; font-weight: 620; }
+.rate-source { width: fit-content; }
 .field {
   display: flex;
   align-items: center;
@@ -349,7 +350,7 @@ input[type="range"]::-moz-range-thumb {
 .method[open] summary::after { transform: rotate(225deg); }
 .method-content { padding-bottom: .85rem; font-size: .94rem; }
 .method-content p + p { margin-top: .45rem; }
-.method-content a { color: var(--forest); text-underline-offset: .15em; }
+.rate-source, .method-content a { color: var(--forest); text-underline-offset: .15em; }
 .sr-only {
   position: absolute;
   width: 1px;

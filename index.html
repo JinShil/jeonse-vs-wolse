@@ -8,7 +8,7 @@
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=31">
+  <link rel="stylesheet" href="./styles.css?v=32">
   <script type="module" src="./app.js?v=31"></script>
 </head>
 <body>
@@ -249,20 +249,22 @@
             </div>
             <div class="financial-rates">
               <div>
-                <label for="loan-rate" data-i18n="loanRate">Annual loan rate</label>
+                <a id="loan-rate-label" class="rate-source" href="https://www.hf.go.kr/ko/sub02/sub02_01_07_01.do"
+                   target="_blank" rel="noopener" data-i18n="loanRate">Annual loan rate</a>
                 <div class="field" data-stepper="LoanRate" data-step="0.1">
                   <input id="loan-rate" name="loanRate" type="number" min="0" step="any" inputmode="decimal" value="5"
-                         autocomplete="off" spellcheck="false" aria-describedby="loan-rate-error loan-rate-unit">
+                         autocomplete="off" spellcheck="false" aria-labelledby="loan-rate-label" aria-describedby="loan-rate-error loan-rate-unit">
                   <span aria-hidden="true">%</span>
                   <span id="loan-rate-unit" class="sr-only" data-i18n="loanRateHelp">Annual loan interest rate as a percentage.</span>
                 </div>
                 <p class="error" id="loan-rate-error"></p>
               </div>
               <div>
-                <label for="annual-return" data-i18n="apy">Savings APY</label>
+                <a id="annual-return-label" class="rate-source" href="https://finlife.fss.or.kr/finlife/svings/fdrmDpst/list.do?menuNo=700002&amp;topFinGrpNo=020000"
+                   target="_blank" rel="noopener" data-i18n="apy">Savings APY</a>
                 <div class="field" data-stepper="Apy">
                   <input id="annual-return" name="annualReturn" type="number" min="0" step="0.1" inputmode="decimal" value="3.5"
-                         autocomplete="off" spellcheck="false" aria-describedby="annual-return-error annual-return-unit">
+                         autocomplete="off" spellcheck="false" aria-labelledby="annual-return-label" aria-describedby="annual-return-error annual-return-unit">
                   <span aria-hidden="true">%</span>
                   <span id="annual-return-unit" class="sr-only" data-i18n="apyHelp">Annual percentage yield on your savings before tax, rounded to one decimal place.</span>
                 </div>
@@ -271,19 +273,21 @@
             </div>
             <div class="financial-rates tax-rates">
               <div>
-                <label for="withholding-rate" data-i18n="withholdingRate">Interest withholding</label>
+                <a id="withholding-rate-label" class="rate-source" href="https://mofe.go.kr/sisa/dictionary/detail?idx=1310"
+                   target="_blank" rel="noopener" data-i18n="withholdingRate">Interest withholding</a>
                 <div class="field" data-stepper="WithholdingRate">
                   <input id="withholding-rate" name="withholdingRate" type="number" min="0" max="100" step="0.1" inputmode="decimal"
-                         value="15.4" autocomplete="off" aria-describedby="withholding-rate-error">
+                         value="15.4" autocomplete="off" aria-labelledby="withholding-rate-label" aria-describedby="withholding-rate-error">
                   <span aria-hidden="true">%</span>
                 </div>
                 <p class="error" id="withholding-rate-error"></p>
               </div>
               <div>
-                <label for="rent-credit-rate" data-i18n="rentCreditRate">Rent tax credit rate</label>
+                <a id="rent-credit-rate-label" class="rate-source" href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239025&amp;mi=6596"
+                   target="_blank" rel="noopener" data-i18n="rentCreditRate">Rent tax credit rate</a>
                 <div class="field" data-stepper="RentCreditRate">
                   <input id="rent-credit-rate" name="rentCreditRate" type="number" min="0" max="100" step="0.1" inputmode="decimal"
-                         value="15" autocomplete="off" aria-describedby="rent-credit-rate-error rent-credit-hint">
+                         value="15" autocomplete="off" aria-labelledby="rent-credit-rate-label" aria-describedby="rent-credit-rate-error rent-credit-hint">
                   <span aria-hidden="true">%</span>
                 </div>
                 <p class="error" id="rent-credit-rate-error"></p>
