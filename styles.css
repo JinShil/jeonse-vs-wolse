@@ -91,14 +91,14 @@ h3 { font-size: 1.06rem; }
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .625rem;
-  margin-top: .55rem;
+  margin: .55rem 0 .7rem;
 }
 .brokerage-limit { margin-top: .2rem; color: var(--muted); font-size: .85rem; line-height: 1.4; }
 .brokerage-limit:empty { display: none; }
 .lease-financing {
   display: grid;
   gap: .3rem;
-  margin-top: .7rem;
+  margin-top: auto;
   padding-top: .5rem;
   border-top: 1px solid var(--line);
 }
@@ -349,6 +349,7 @@ input[type="range"]::-moz-range-thumb {
   .summary { grid-row: span 2; }
   .costs, .method { grid-column: 2; }
   .inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lease-panel { display: flex; flex-direction: column; align-self: stretch; }
   .financial-system { grid-column: 1 / -1; }
 }
 @media (min-width: 68rem) {
