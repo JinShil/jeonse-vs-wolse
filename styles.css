@@ -177,6 +177,7 @@ input[type="range"] {
   background: transparent;
   cursor: pointer;
 }
+input[type="range"]:disabled { cursor: default; opacity: .6; }
 input[type="range"]::-webkit-slider-runnable-track {
   height: .4rem;
   border-radius: 1rem;

@@ -1,9 +1,11 @@
-import { compareLeases, parseDeposit, parseRate, parseWon } from "./calculator.js?v=2";
+import { compareLeases, monthlyAmount, parseDeposit, parseRate, parseWon } from "./calculator.js?v=2";
 
 const form = document.getElementById("lease-form");
 const { deposit, annualReturn, wolseDeposit, monthlyRent } = form.elements;
 const depositStep = 10_000_000n;
 const depositDown = form.querySelector('button[aria-controls="jeonse-deposit"][data-step="-1"]');
+const exampleSavingsRate = parseRate(annualReturn.defaultValue);
+const rentStep = BigInt(document.getElementById("monthly-rent-slider").step);
 const calculator = document.querySelector(".calculator");
 const palette = getComputedStyle(calculator);
 const jeonseColor = palette.getPropertyValue("--jeonse-rgb").split(",").map(Number);
@@ -18,6 +20,17 @@ function setText(id, text) {
 
 function formatWon(amount) {
   return amount === null ? "—" : won.format(amount);
+}
+
+function divideRoundingUp(amount, step) {
+  return (amount + step - 1n) / step;
+}
+
+function rentSliderMaximum(jeonseDeposit, savingsRate) {
+  const monthlyInterest = monthlyAmount(jeonseDeposit, savingsRate?.units ? savingsRate : exampleSavingsRate);
+  if (monthlyInterest === null) return null;
+  const steps = divideRoundingUp(2n * monthlyInterest, rentStep);
+  return (steps || 1n) * rentStep;
 }
 
 function showError(input, invalid, message) {
@@ -77,6 +90,8 @@ function updateComparison() {
   showError(wolseDeposit, wolseAmount === null, "Enter a deposit of ₩0 or more in whole won.");
   showError(monthlyRent, rent === null, "Enter monthly rent of ₩0 or more in whole won.");
   depositDown.setAttribute("aria-disabled", String(amount === null || amount <= depositStep));
+  syncWolseDeposit(wolseAmount, amount);
+  syncMonthlyRent(rent, rentSliderMaximum(amount, savingsRate));
 
   const result = compareLeases(amount, savingsRate, wolseAmount, rent);
   setText("jeonse-cost", formatWon(result.jeonseCost));
@@ -87,42 +102,44 @@ function updateComparison() {
 
 function bindAmountSlider(input) {
   const slider = document.getElementById(input.id + "-slider");
-  const initialMaximum = BigInt(slider.max);
   const initialStep = BigInt(slider.step);
-  const ticks = initialMaximum / initialStep;
-  let wonPerStep = initialStep;
+  const defaultSpan = 300n * initialStep;
+  let maximum = 0n;
   let wonPerUnit = 1n;
 
-  function display(amount) {
-    const position = amount === null ? 0n : (amount + wonPerStep / 2n) / wonPerStep;
-    slider.value = String(position * wonPerStep / wonPerUnit);
-    slider.style.setProperty("--progress", (100 * Number(position) / Number(ticks)) + "%");
-    slider.setAttribute("aria-valuetext", amount === null ? "Choose an amount in won" : formatWon(amount));
-  }
-
-  function syncFromEntry() {
-    const amount = parseWon(input.value);
-    if (amount !== null) {
-      // Expand the scale for larger quotes. Dragging keeps that scale fixed.
-      const spans = (amount + initialMaximum - 1n) / initialMaximum;
-      wonPerStep = initialStep * (spans > 1n ? spans : 1n);
-    }
-    const maximum = ticks * wonPerStep;
-    // Native ranges use floating-point numbers. Use tick units for enormous quotes.
-    wonPerUnit = maximum > BigInt(Number.MAX_SAFE_INTEGER) ? wonPerStep : 1n;
-    slider.max = String(maximum / wonPerUnit);
-    slider.step = String(wonPerStep / wonPerUnit);
-    setText(input.id + "-maximum", formatWon(maximum));
-    display(amount);
+  function selectedAmount() {
+    const amount = BigInt(slider.value) * wonPerUnit;
+    return amount > maximum ? maximum : amount;
   }
 
   slider.addEventListener("input", () => {
-    const amount = BigInt(slider.value) * wonPerUnit;
-    input.value = digits.format(amount);
-    display(amount);
+    input.value = digits.format(selectedAmount());
   });
-  input.addEventListener("input", syncFromEntry);
-  syncFromEntry();
+
+  return (amount, limit) => {
+    maximum = limit ?? 0n;
+    const largeRange = maximum > BigInt(Number.MAX_SAFE_INTEGER);
+    const step = largeRange ? divideRoundingUp(maximum, defaultSpan) * initialStep : initialStep;
+    // Using step numbers allows a shorter final step so the slider reaches the exact limit.
+    wonPerUnit = largeRange || maximum % step !== 0n ? step : 1n;
+    const maxPosition = divideRoundingUp(maximum, wonPerUnit);
+    slider.disabled = limit === null;
+    slider.max = String(maxPosition);
+    slider.step = String(step / wonPerUnit);
+
+    const entry = amount ?? 0n;
+    const withinRange = entry > maximum ? maximum : entry;
+    const lower = withinRange - withinRange % step;
+    const next = lower + step;
+    const upper = next > maximum ? maximum : next;
+    const nearest = withinRange - lower < upper - withinRange ? lower : upper;
+    const position = divideRoundingUp(nearest, wonPerUnit);
+    slider.value = String(position);
+    const progress = maxPosition === 0n ? 0 : Number(10000n * position / maxPosition) / 100;
+    slider.style.setProperty("--progress", progress + "%");
+    slider.setAttribute("aria-valuetext", limit === null ? "Enter a 전세 deposit to set the range" : formatWon(nearest));
+    setText(input.id + "-maximum", formatWon(limit));
+  };
 }
 
 function stepDeposit(input, direction) {
@@ -167,8 +184,8 @@ for (const input of [deposit, wolseDeposit, monthlyRent]) {
     if (amount !== null) input.value = digits.format(amount);
   });
 }
-bindAmountSlider(wolseDeposit);
-bindAmountSlider(monthlyRent);
+const syncWolseDeposit = bindAmountSlider(wolseDeposit);
+const syncMonthlyRent = bindAmountSlider(monthlyRent);
 form.addEventListener("input", updateComparison);
 form.addEventListener("submit", (event) => event.preventDefault());
 updateComparison();

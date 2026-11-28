@@ -6,8 +6,8 @@
   <meta name="theme-color" content="#173e36">
   <meta name="description" content="Compare the monthly cost of 전세 and 월세 using the deposits, monthly rent, and APY on your savings.">
   <title>전세 vs. 월세 · Rent comparison</title>
-  <link rel="stylesheet" href="./styles.css?v=6">
-  <script type="module" src="./app.js?v=5"></script>
+  <link rel="stylesheet" href="./styles.css?v=7">
+  <script type="module" src="./app.js?v=6"></script>
 </head>
 <body>
   <main class="page">
@@ -64,8 +64,8 @@
                        autocomplete="off" spellcheck="false" aria-label="Exact 월세 deposit in won" aria-describedby="wolse-deposit-error">
               </div>
             </div>
-            <input id="wolse-deposit-slider" type="range" min="0" max="300000000" step="1000000" value="150000000" aria-valuetext="₩150,000,000">
-            <div class="scale" aria-hidden="true"><span>₩0</span><span id="wolse-deposit-maximum">₩300,000,000</span></div>
+            <input id="wolse-deposit-slider" type="range" min="0" max="500000000" step="1000000" value="150000000" aria-valuetext="₩150,000,000">
+            <div class="scale" aria-hidden="true"><span>₩0</span><span id="wolse-deposit-maximum">₩500,000,000</span></div>
             <p class="error" id="wolse-deposit-error"></p>
           </div>
           <div class="amount-slider">
@@ -77,8 +77,8 @@
                        autocomplete="off" spellcheck="false" aria-label="Exact monthly rent in won" aria-describedby="monthly-rent-error">
               </div>
             </div>
-            <input id="monthly-rent-slider" type="range" min="0" max="3000000" step="10000" value="750000" aria-valuetext="₩750,000">
-            <div class="scale" aria-hidden="true"><span>₩0</span><span id="monthly-rent-maximum">₩3,000,000</span></div>
+            <input id="monthly-rent-slider" type="range" min="0" max="3340000" step="10000" value="750000" aria-valuetext="₩750,000">
+            <div class="scale" aria-hidden="true"><span>₩0</span><span id="monthly-rent-maximum">₩3,340,000</span></div>
             <p class="error" id="monthly-rent-error"></p>
           </div>
         </div>
@@ -118,6 +118,7 @@
             <p>Both deposits are assumed to come from your savings and to be returned in full. Money held as a deposit costs you the interest it could have earned.</p>
             <p><strong lang="ko">전세</strong> costs one month of forgone interest on its deposit. <strong lang="ko">월세</strong> costs one month of forgone interest on its own deposit plus the monthly rent you select.</p>
             <p>The calculator spreads the interest implied by your annual percentage yield (APY) evenly over 12 months. The verdict compares the two monthly totals rounded to whole won.</p>
+            <p>The <span lang="ko">월세</span> deposit slider goes up to the <span lang="ko">전세</span> deposit. The rent slider goes up to twice the monthly interest on the <span lang="ko">전세</span> deposit, rounded up in ₩10,000 increments. It uses 4% to set the range when APY is zero or unavailable.</p>
             <p>The indicator shifts toward blue when <span lang="ko">전세</span> is cheaper and toward orange when <span lang="ko">월세</span> is cheaper. At break-even, the two colors blend equally.</p>
           </div>
         </details>

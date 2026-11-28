@@ -13,7 +13,7 @@ The calculator assumes that you fund both deposits from savings and receive them
 
 In the example, 전세 costs ₩1,666,667 per month and 월세 costs ₩1,250,000. Keeping the 월세 deposit fixed and raising monthly rent to ₩1,166,667 brings the two options to break-even. Below that rent, 월세 is cheaper. The verdict compares totals rounded to whole won.
 
-The deposit slider starts with ₩1,000,000 steps and the monthly rent slider with ₩10,000 steps. Entering a larger amount expands that slider’s range. Typed amounts are compared to the exact won.
+The 월세 deposit slider ends at the 전세 deposit and moves in ₩1,000,000 steps, with a shorter final step when needed. The monthly rent slider ends at twice the monthly interest on the 전세 deposit, rounded up to a ₩10,000 increment with a ₩10,000 minimum. When APY is zero or unavailable, the rent slider uses the 4% example APY to set its range. You can type an exact amount above either slider’s limit.
 
 ## Local preview and tests
 
