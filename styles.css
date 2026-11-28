@@ -345,12 +345,14 @@ input[type="range"]::-moz-range-thumb {
 }
 
 @media (min-width: 48rem) {
-  .calculator { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+  .comparison { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); }
+  .summary { grid-row: span 2; }
+  .costs, .method { grid-column: 2; }
+  .inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .financial-system { grid-column: 1 / -1; }
 }
 @media (min-width: 68rem) {
-  .calculator { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, .95fr); }
-  .inputs { grid-column: span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .financial-system { grid-column: 1 / -1; }
+  .cost-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (min-width: 75rem) {
   .financial-system {

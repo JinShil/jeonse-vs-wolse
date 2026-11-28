@@ -8,7 +8,7 @@
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=22">
+  <link rel="stylesheet" href="./styles.css?v=23">
   <script type="module" src="./app.js?v=24"></script>
 </head>
 <body>
@@ -21,6 +21,48 @@
     </header>
 
     <div class="calculator">
+      <section class="panel comparison" aria-labelledby="comparison-title">
+        <div class="summary">
+          <h2 id="comparison-title" data-i18n="comparisonTitle">Monthly comparison</h2>
+          <p class="verdict" role="status" aria-live="polite" aria-atomic="true">
+            <span id="verdict-label"></span>
+            <span class="savings" id="savings">—</span>
+            <span class="period" id="period"></span>
+          </p>
+        </div>
+        <div class="costs">
+          <h3 data-i18n="netMonthlyCosts">Net monthly costs</h3>
+          <dl class="cost-list">
+            <div class="cost-row">
+              <dt><span class="jeonse" data-i18n="jeonse">Jeonse</span> <span class="cost-description" data-i18n="jeonseNetCost">Loan interest − investment interest</span></dt>
+              <dd>
+                <span id="jeonse-cost">—</span>
+                <span class="cost-track" aria-hidden="true"><span id="jeonse-bar"></span></span>
+              </dd>
+            </div>
+            <div class="cost-row">
+              <dt><span class="wolse" data-i18n="wolse">Wolse</span> <span class="cost-description" data-i18n="wolseNetCost">Rent + loan interest − investment interest</span></dt>
+              <dd>
+                <span id="wolse-cost">—</span>
+                <span class="cost-track" aria-hidden="true"><span id="wolse-bar"></span></span>
+              </dd>
+            </div>
+          </dl>
+        </div>
+        <details class="method">
+          <summary data-i18n="methodTitle">How are the costs calculated?</summary>
+          <div class="method-content">
+            <p data-i18n="methodDeposits">Both deposits are assumed to be returned in full. The monthly return in the Jeonse row shows what its full deposit could earn in savings.</p>
+            <p data-i18n="methodCosts">Net monthly cost is rent plus loan interest, minus the interest earned on cash left after the deposit. A negative cost means the investment interest exceeds the monthly payments.</p>
+            <p data-i18n="methodInterest">The calculator divides the savings APY and annual loan rate by 12 to estimate monthly interest. It assumes an interest-only loan with a constant balance and rounds interest to whole won.</p>
+            <p>
+              <span data-i18n="methodBrokerage">One-time brokerage fees use Korea’s residential lease limits and are shown before VAT. Local ordinances set the applicable limits. Clear a rate to restore its default.</span>
+              <a href="https://www.myhome.go.kr/hws/portal/cont/selectHouseBrokerageFeeView.do" data-i18n="brokerageSource">Official brokerage schedule</a>
+            </p>
+          </div>
+        </details>
+      </section>
+
       <form id="lease-form" class="inputs" novalidate>
         <section class="panel" aria-labelledby="jeonse-title">
           <h2 id="jeonse-title" class="lease-title jeonse" data-i18n="jeonse">Jeonse</h2>
@@ -233,48 +275,6 @@
           </div>
         </section>
       </form>
-
-      <section class="panel comparison" aria-labelledby="comparison-title">
-        <div class="summary">
-          <h2 id="comparison-title" data-i18n="comparisonTitle">Monthly comparison</h2>
-          <p class="verdict" role="status" aria-live="polite" aria-atomic="true">
-            <span id="verdict-label"></span>
-            <span class="savings" id="savings">—</span>
-            <span class="period" id="period"></span>
-          </p>
-        </div>
-        <div class="costs">
-          <h3 data-i18n="netMonthlyCosts">Net monthly costs</h3>
-          <dl class="cost-list">
-            <div class="cost-row">
-              <dt><span class="jeonse" data-i18n="jeonse">Jeonse</span> <span class="cost-description" data-i18n="jeonseNetCost">Loan interest − investment interest</span></dt>
-              <dd>
-                <span id="jeonse-cost">—</span>
-                <span class="cost-track" aria-hidden="true"><span id="jeonse-bar"></span></span>
-              </dd>
-            </div>
-            <div class="cost-row">
-              <dt><span class="wolse" data-i18n="wolse">Wolse</span> <span class="cost-description" data-i18n="wolseNetCost">Rent + loan interest − investment interest</span></dt>
-              <dd>
-                <span id="wolse-cost">—</span>
-                <span class="cost-track" aria-hidden="true"><span id="wolse-bar"></span></span>
-              </dd>
-            </div>
-          </dl>
-        </div>
-        <details class="method">
-          <summary data-i18n="methodTitle">How are the costs calculated?</summary>
-          <div class="method-content">
-            <p data-i18n="methodDeposits">Both deposits are assumed to be returned in full. The monthly return in the Jeonse row shows what its full deposit could earn in savings.</p>
-            <p data-i18n="methodCosts">Net monthly cost is rent plus loan interest, minus the interest earned on cash left after the deposit. A negative cost means the investment interest exceeds the monthly payments.</p>
-            <p data-i18n="methodInterest">The calculator divides the savings APY and annual loan rate by 12 to estimate monthly interest. It assumes an interest-only loan with a constant balance and rounds interest to whole won.</p>
-            <p>
-              <span data-i18n="methodBrokerage">One-time brokerage fees use Korea’s residential lease limits and are shown before VAT. Local ordinances set the applicable limits. Clear a rate to restore its default.</span>
-              <a href="https://www.myhome.go.kr/hws/portal/cont/selectHouseBrokerageFeeView.do" data-i18n="brokerageSource">Official brokerage schedule</a>
-            </p>
-          </div>
-        </details>
-      </section>
     </div>
     <noscript>
       <p lang="en">Enable JavaScript to calculate and compare the monthly costs.</p>
