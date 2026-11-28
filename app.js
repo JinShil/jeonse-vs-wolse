@@ -1,7 +1,7 @@
 import {
   brokerageFee, compareLeases, loanPrincipal, monthlyAmount, parseApy, parseDeposit, parseRate, parseWon,
 } from "./calculator.js?v=7";
-import { chooseLanguage, translations } from "./translations.js?v=10";
+import { chooseLanguage, translations } from "./translations.js?v=11";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
