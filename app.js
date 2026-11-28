@@ -1,8 +1,8 @@
 import {
-  afterTaxSavingsRate, breakEvenDeposit, breakEvenRent, brokerageFee, compareLeases, monthlyAmount, parseApy,
+  afterTaxSavingsRate, breakEvenDeposit, breakEvenRent, compareLeases, monthlyAmount, parseApy,
   parseDeposit, parseRate, parseTaxRate, parseWon,
-} from "./calculator.js?v=10";
-import { chooseLanguage, translations } from "./translations.js?v=15";
+} from "./calculator.js?v=11";
+import { chooseLanguage, translations } from "./translations.js?v=16";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
@@ -21,12 +21,12 @@ for (const element of document.querySelectorAll("[data-i18n]")) {
 
 const form = document.getElementById("lease-form");
 const {
-  deposit, annualReturn, cashAvailable, loanRate, withholdingRate, rentCreditRate,
+  deposit, annualReturn, cashAvailable, leaseMonths, loanRate, withholdingRate, rentCreditRate,
   wolseDeposit, monthlyRent, jeonseBrokerageRate, wolseBrokerageRate,
 } = form.elements;
 const methodDetails = document.querySelector(".method");
 const amountInputs = [deposit, cashAvailable, wolseDeposit, monthlyRent];
-const savedInputs = [...amountInputs, annualReturn, loanRate, withholdingRate, rentCreditRate];
+const savedInputs = [...amountInputs, leaseMonths, annualReturn, loanRate, withholdingRate, rentCreditRate];
 const brokerageRateInputs = [jeonseBrokerageRate, wolseBrokerageRate];
 const customBrokerageRateInputs = new Set();
 const storageKey = "jeonse-vs-wolse:state:v1";
@@ -74,26 +74,32 @@ function showError(input, invalid, message) {
   setText(input.id + "-error", invalid ? message : "");
 }
 
-function showBrokerageFee(input, outputId, depositAmount, rent = 0n) {
+function readBrokerageRate(input) {
+  if (input.validity.badInput) return null;
+  if (!customBrokerageRateInputs.has(input) || input.value === "") return undefined;
+  return parseRate(input.value);
+}
+
+function showBrokerageFee(lease, input, rate, { brokerage, brokeragePerMonth }) {
   const usesCustomRate = customBrokerageRateInputs.has(input);
-  const rate = usesCustomRate ? parseRate(input.value) : null;
-  const invalid = input.validity.badInput || (usesCustomRate && input.value !== "" && rate === null);
-  const result = brokerageFee(depositAmount, rent, rate);
-  const maxRate = result === null ? "" : formatRate(result.maxRateTenths);
+  const maxRate = brokerage === null ? "" : formatRate(brokerage.maxRateTenths);
   input.max = maxRate;
   if (!usesCustomRate && input.value !== maxRate) input.value = maxRate;
 
   let limit = "";
-  if (result !== null) {
-    const rateLabel = result.rateCapped ? messages.brokerageRateCapped : messages.brokerageRateLimit;
+  if (brokerage !== null) {
+    const rateLabel = brokerage.rateCapped ? messages.brokerageRateCapped : messages.brokerageRateLimit;
     limit = rateLabel.replace("{rate}", maxRate);
-    if (result.wonCap !== null) {
-      limit += " · " + messages.brokerageWonCap.replace("{amount}", formatWon(result.wonCap));
+    if (brokerage.wonCap !== null) {
+      limit += " · " + messages.brokerageWonCap.replace("{amount}", formatWon(brokerage.wonCap));
     }
   }
   setText(input.id + "-limit", limit);
-  showError(input, invalid, messages.brokerageRateError);
-  setText(outputId, formatWon(invalid ? null : (result?.fee ?? null)));
+  showError(input, rate === null, messages.brokerageRateError);
+  setText(`${lease}-brokerage-fee`, formatWon(rate === null ? null : (brokerage?.fee ?? null)));
+  setText(`${lease}-brokerage-monthly`, brokeragePerMonth === null
+    ? ""
+    : messages.brokeragePerMonth.replace("{amount}", formatWon(brokeragePerMonth)));
 }
 
 function showVerdict(jeonseCost, wolseCost) {
@@ -148,9 +154,12 @@ function readComparisonInputs() {
     rent: parseWon(monthlyRent.value),
     financing: {
       cashAvailable: parseWon(cashAvailable.value),
+      leaseMonths: parseDeposit(leaseMonths.value),
       rate: parseRate(loanRate.value),
       withholdingRate: parseTaxRate(withholdingRate.value),
       rentCreditRate: parseTaxRate(rentCreditRate.value),
+      jeonseBrokerageRate: readBrokerageRate(jeonseBrokerageRate),
+      wolseBrokerageRate: readBrokerageRate(wolseBrokerageRate),
     },
   };
 }
@@ -165,6 +174,7 @@ function updateComparison() {
   showError(deposit, amount === null, messages.jeonseDepositError);
   showError(annualReturn, savingsRate === null, messages.apyError);
   showError(cashAvailable, availableCash === null, messages.cashAvailableError);
+  showError(leaseMonths, financing.leaseMonths === null, messages.leaseTermError);
   showError(loanRate, loanRequired && borrowingRate === null, messages.loanRateError);
   showError(withholdingRate, financing.withholdingRate === null, messages.taxRateError);
   showError(rentCreditRate, financing.rentCreditRate === null, messages.taxRateError);
@@ -176,8 +186,8 @@ function updateComparison() {
   monthlyRentDown.setAttribute("aria-disabled", String(rent === null || rent < rentButtonStep));
   syncWolseDeposit(wolseAmount, amount);
   syncMonthlyRent(rent, rentSliderMaximum(amount, savingsRate));
-  showBrokerageFee(jeonseBrokerageRate, "jeonse-brokerage-fee", amount);
-  showBrokerageFee(wolseBrokerageRate, "wolse-brokerage-fee", wolseAmount, rent);
+  showBrokerageFee("jeonse", jeonseBrokerageRate, financing.jeonseBrokerageRate, result.jeonse);
+  showBrokerageFee("wolse", wolseBrokerageRate, financing.wolseBrokerageRate, result.wolse);
 
   const netSavingsRate = afterTaxSavingsRate(savingsRate, financing.withholdingRate);
   setText("jeonse-monthly-return", formatWon(monthlyAmount(amount, netSavingsRate)));

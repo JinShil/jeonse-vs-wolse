@@ -84,10 +84,11 @@ h3 { font-size: 1.06rem; }
 .deposit-fields > :first-child, .financial-fields > :first-child { min-width: min(100%, 11.5rem); }
 .financing-note { margin-top: .25rem; color: var(--muted); font-size: .9rem; }
 .financial-fields { margin-top: .5rem; }
+.financial-fields > .lease-term-field { min-width: min(100%, 8.5rem); }
 .financial-fields > .financial-rates { flex: 2; min-width: min(100%, 15.125rem); }
 .financial-rates > :first-child { min-width: min(100%, 7.75rem); }
 .financial-rates > div:nth-child(2) { min-width: min(100%, 6.75rem); }
-.financial-fields > .tax-rates { min-width: min(100%, 18rem); }
+.financial-fields > .tax-rates { min-width: min(100%, 20rem); }
 .tax-credit-hint {
   flex: 0 0 100%;
   margin-top: -.35rem;
@@ -373,7 +374,7 @@ input[type="range"]::-moz-range-thumb {
 @media (min-width: 75rem) {
   .financial-system {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 3.5fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 5fr);
     align-items: center;
     gap: var(--layout-gap);
   }

@@ -6,32 +6,59 @@ import {
 
 const exampleDeposit = 300_000_000n;
 const koreanTaxRates = { withholdingRate: parseTaxRate("15.4"), rentCreditRate: parseTaxRate("15") };
+const feesWaived = { jeonseBrokerageRate: parseRate("0"), wolseBrokerageRate: parseRate("0") };
 
 function netCosts({ jeonseCost, wolseCost }) {
   return { jeonseCost, wolseCost };
 }
 
 function compare(wolseDeposit, monthlyRent, annualReturn = "4", jeonseDeposit = exampleDeposit, cashAvailable = exampleDeposit) {
-  return netCosts(compareLeases(jeonseDeposit, parseRate(annualReturn), wolseDeposit, monthlyRent, { cashAvailable }));
+  return netCosts(compareLeases(jeonseDeposit, parseRate(annualReturn), wolseDeposit, monthlyRent, { cashAvailable, ...feesWaived }));
 }
 
-test("the opening example favors 월세 by ₩565,958 per month after tax", () => {
+test("the opening example favors 월세 by ₩600,333 per month after tax and brokerage", () => {
   assert.deepEqual(compareLeases(500_000_000n, parseApy("3.5"), 150_000_000n, 750_000n, {
     cashAvailable: 300_000_000n,
     rate: parseRate("5"),
     ...koreanTaxRates,
   }), {
-    jeonseCost: 833_333n,
-    wolseCost: 267_375n,
-    jeonse: { loanNeeded: 200_000_000n, investableCash: 0n, loanInterest: 833_333n, investmentInterest: 0n },
-    wolse: { loanNeeded: 0n, investableCash: 150_000_000n, loanInterest: 0n, investmentInterest: 370_125n, rentCredit: 112_500n },
+    jeonseCost: 895_833n,
+    wolseCost: 295_500n,
+    jeonse: {
+      loanNeeded: 200_000_000n, investableCash: 0n, loanInterest: 833_333n, investmentInterest: 0n,
+      brokerage: { maxRateTenths: 3n, wonCap: null, rateCapped: false, fee: 1_500_000n }, brokeragePerMonth: 62_500n,
+    },
+    wolse: {
+      loanNeeded: 0n, investableCash: 150_000_000n, loanInterest: 0n, investmentInterest: 370_125n, rentCredit: 112_500n,
+      brokerage: { maxRateTenths: 3n, wonCap: null, rateCapped: false, fee: 675_000n }, brokeragePerMonth: 28_125n,
+    },
   });
+});
+
+test("monthly costs use the chosen term and negotiated rates within the brokerage limits", () => {
+  const deposit = 200_000_000n;
+  const apy = parseApy("0");
+  const financing = { cashAvailable: deposit, jeonseBrokerageRate: parseRate("0.5"), wolseBrokerageRate: parseRate("0.1") };
+  const yearly = compareLeases(deposit, apy, deposit, 1_000n, { ...financing, leaseMonths: 12n });
+  assert.equal(yearly.jeonse.brokerage.fee, 600_000n);
+  assert.equal(yearly.wolse.brokerage.fee, 200_100n);
+  assert.deepEqual(netCosts(yearly), { jeonseCost: 50_000n, wolseCost: 17_675n });
+  const threeYears = compareLeases(deposit, apy, deposit, 1_000n, { ...financing, leaseMonths: 36n });
+  assert.deepEqual(netCosts(threeYears), { jeonseCost: 16_667n, wolseCost: 6_558n });
+  for (const leaseMonths of [null, 0n, -1n]) {
+    const invalid = compareLeases(deposit, apy, deposit, 1_000n, { ...financing, leaseMonths });
+    assert.deepEqual(netCosts(invalid), { jeonseCost: null, wolseCost: null });
+    assert.equal(invalid.jeonse.brokerage.fee, 600_000n);
+  }
+  const invalidRate = compareLeases(deposit, apy, deposit, 1_000n, { ...financing, wolseBrokerageRate: null });
+  assert.deepEqual(netCosts(invalidRate), { jeonseCost: 25_000n, wolseCost: null });
 });
 
 test("withholding reduces both leases' savings earnings before whole-won rounding", () => {
   const result = compareLeases(500_000_000n, parseApy("3.5"), 150_000_000n, 0n, {
     cashAvailable: 600_000_000n,
     ...koreanTaxRates,
+    ...feesWaived,
   });
   assert.deepEqual(netCosts(result), { jeonseCost: -246_750n, wolseCost: -1_110_375n });
   const small = compareLeases(150n, parseApy("4"), 0n, 0n, { cashAvailable: 300n, ...koreanTaxRates });
@@ -49,6 +76,7 @@ test("the monthly rent credit uses the selected rate and caps eligible annual re
     const result = compareLeases(exampleDeposit, parseApy("0"), exampleDeposit, rent, {
       cashAvailable: exampleDeposit,
       rentCreditRate: parseTaxRate(rate),
+      ...feesWaived,
     });
     assert.equal(result.wolse.rentCredit, credit);
     assert.deepEqual(netCosts(result), { jeonseCost: 0n, wolseCost: rent - credit });
@@ -62,10 +90,12 @@ test("each option borrows the portion of its deposit beyond the available cash",
   assert.deepEqual(netCosts(compareLeases(deposit, savingsRate, 150_000_000n, 750_000n, {
     cashAvailable,
     rate: parseRate("2.05"),
+    ...feesWaived,
   })), { jeonseCost: 683_333n, wolseCost: 835_417n });
   assert.deepEqual(netCosts(compareLeases(deposit, savingsRate, 150_000_000n, 750_000n, {
     cashAvailable,
     rate: parseRate("6.25"),
+    ...feesWaived,
   })), { jeonseCost: 2_083_333n, wolseCost: 1_010_417n });
 });
 
@@ -81,10 +111,12 @@ test("fully financed deposits can be priced with just the loan rate", () => {
   assert.deepEqual(netCosts(compareLeases(exampleDeposit, null, wolseDeposit, 750_000n, {
     cashAvailable: 0n,
     rate: parseRate("3"),
+    ...feesWaived,
   })), { jeonseCost: 750_000n, wolseCost: 1_125_000n });
   assert.deepEqual(netCosts(compareLeases(exampleDeposit, null, wolseDeposit, 750_000n, {
     cashAvailable: 0n,
     rate: parseRate("0"),
+    ...feesWaived,
   })), { jeonseCost: 0n, wolseCost: 750_000n });
 });
 
@@ -93,15 +125,17 @@ test("a cash-only option can be compared with just the savings rate", () => {
   const wolseDeposit = 150_000_000n;
   assert.deepEqual(netCosts(compareLeases(exampleDeposit, savingsRate, wolseDeposit, 750_000n, {
     cashAvailable: 450_000_000n,
+    ...feesWaived,
   })), { jeonseCost: -500_000n, wolseCost: -250_000n });
   assert.deepEqual(netCosts(compareLeases(exampleDeposit, null, wolseDeposit, 750_000n, {
     cashAvailable: wolseDeposit,
+    ...feesWaived,
   })), { jeonseCost: null, wolseCost: 750_000n });
 });
 
 test("missing loan rates affect borrowing options and missing cash affects both", () => {
   const savingsRate = parseApy("4");
-  const result = compareLeases(exampleDeposit, savingsRate, 0n, 750_000n, { cashAvailable: 100_000_000n });
+  const result = compareLeases(exampleDeposit, savingsRate, 0n, 750_000n, { cashAvailable: 100_000_000n, ...feesWaived });
   assert.deepEqual(netCosts(result), { jeonseCost: null, wolseCost: 416_667n });
   for (const cashAvailable of [null, -1n]) {
     const invalid = compareLeases(exampleDeposit, savingsRate, 0n, 750_000n, { cashAvailable });
@@ -177,21 +211,21 @@ test("break-even rent includes loan interest and investment earnings at the fixe
   const jeonse = 500_000_000n;
   const wolse = 150_000_000n;
   const apy = parseApy("3.5");
-  const financing = { cashAvailable: 300_000_000n, rate: parseRate("5") };
+  const financing = { cashAvailable: 300_000_000n, rate: parseRate("5"), ...feesWaived };
   assert.deepEqual(breakEvenRent(jeonse, apy, wolse, financing), { amount: 1_270_833n });
   assert.deepEqual(breakEvenRent(jeonse, apy, jeonse, financing), { amount: 0n });
-  const invested = { cashAvailable: 600_000_000n, rate: null };
+  const invested = { cashAvailable: 600_000_000n, rate: null, ...feesWaived };
   assert.deepEqual(breakEvenRent(jeonse, parseApy("4"), wolse, invested), { amount: 1_166_667n });
 });
 
 test("break-even deposit matches the rounded costs on both sides of the cash balance", () => {
   const jeonse = 500_000_000n;
   const apy = parseApy("3.5");
-  const financing = { cashAvailable: 300_000_000n, rate: parseRate("5") };
+  const financing = { cashAvailable: 300_000_000n, rate: parseRate("5"), ...feesWaived };
   for (const [rent, expected] of [
-    [750_000n, 319_999_920n],
-    [833_333n, 300_000_000n],
-    [1_000_000n, 242_857_029n],
+    [750_000n, 319_999_800n],
+    [833_333n, 299_999_829n],
+    [1_000_000n, 242_856_858n],
     [1_708_333n, 0n],
   ]) {
     const result = breakEvenDeposit(jeonse, apy, null, rent, financing);
@@ -202,16 +236,16 @@ test("break-even deposit matches the rounded costs on both sides of the cash bal
   assert.deepEqual(breakEvenDeposit(jeonse, apy, 320_000_000n, 750_000n, financing), { amount: 320_000_000n });
 });
 
-test("break-even rent matches net costs below and above the credit cap", () => {
+test("break-even rent includes the changing brokerage fee below and above the credit cap", () => {
   const apy = parseApy("3.5");
   const jeonse = 500_000_000n;
   const wolse = 150_000_000n;
   const financing = { cashAvailable: 300_000_000n, rate: parseRate("5"), ...koreanTaxRates };
   for (const [loanRate, creditRate, expected] of [
-    ["1", "15", 631_520n],
-    ["5", "15", 1_328_458n],
-    ["5", "0", 1_203_458n],
-    ["5", "100", 2_036_791n],
+    ["1", "15", 673_092n],
+    ["5", "15", 1_355_267n],
+    ["5", "0", 1_231_810n],
+    ["5", "100", 2_054_855n],
   ]) {
     const adjusted = { ...financing, rate: parseRate(loanRate), rentCreditRate: parseTaxRate(creditRate) };
     const result = breakEvenRent(jeonse, apy, wolse, adjusted);
@@ -221,13 +255,13 @@ test("break-even rent matches net costs below and above the credit cap", () => {
   }
 });
 
-test("break-even deposit includes rent credit and after-tax savings when solving for the deposit", () => {
+test("break-even deposit includes brokerage, rent credit, and after-tax savings", () => {
   const apy = parseApy("3.5");
   const jeonse = 500_000_000n;
   const financing = { cashAvailable: 300_000_000n, rate: parseRate("5"), ...koreanTaxRates };
   for (const [rent, expected] of [
-    [750_000n, 346_999_920n],
-    [1_000_000n, 283_113_678n],
+    [750_000n, 349_271_640n],
+    [1_000_000n, 288_749_139n],
   ]) {
     const result = breakEvenDeposit(jeonse, apy, null, rent, financing);
     assert.deepEqual(result, { amount: expected });
@@ -240,7 +274,7 @@ test("break-even reports missing inputs and impossible matches", () => {
   const jeonse = 500_000_000n;
   const wolse = 150_000_000n;
   const apy = parseApy("3.5");
-  const financing = { cashAvailable: 300_000_000n, rate: parseRate("5") };
+  const financing = { cashAvailable: 300_000_000n, rate: parseRate("5"), ...feesWaived };
   const missingInputs = { amount: null, reason: "missingInputs" };
   const noMatch = { amount: null, reason: "noMatch" };
   assert.deepEqual(breakEvenRent(jeonse, apy, null, financing), missingInputs);
@@ -249,18 +283,37 @@ test("break-even reports missing inputs and impossible matches", () => {
   assert.deepEqual(breakEvenRent(jeonse, apy, 600_000_000n, financing), noMatch);
   assert.deepEqual(breakEvenDeposit(jeonse, apy, wolse, 1_708_334n, financing), noMatch);
   assert.deepEqual(breakEvenDeposit(jeonse, parseApy("0"), wolse, 1_000_000n, financing), noMatch);
-  const steepLoan = { cashAvailable: 0n, rate: parseRate("2400") };
+  const steepLoan = { cashAvailable: 0n, rate: parseRate("2400"), ...feesWaived };
   assert.deepEqual(breakEvenDeposit(10n, apy, 0n, 1n, steepLoan), noMatch);
 });
 
 test("break-even handles flat costs and exact amounts beyond the safe-integer range", () => {
   const apy = parseApy("0");
-  const financing = { cashAvailable: 0n, rate: parseRate("0") };
+  const financing = { cashAvailable: 0n, rate: parseRate("0"), ...feesWaived };
   assert.deepEqual(breakEvenDeposit(500_000_000n, apy, 150_000_000n, 0n, financing), { amount: 150_000_000n });
   const jeonse = 9_007_199_254_740_993n;
-  const wholeWonRate = { cashAvailable: 0n, rate: parseRate("1200") };
+  const wholeWonRate = { cashAvailable: 0n, rate: parseRate("1200"), ...feesWaived };
   assert.deepEqual(breakEvenDeposit(jeonse, apy, 0n, 123n, wholeWonRate), { amount: jeonse - 123n });
   assert.deepEqual(breakEvenRent(jeonse, apy, jeonse - 123n, wholeWonRate), { amount: 123n });
+});
+
+test("break-even reports when a jump in the brokerage schedule skips an exact tie", () => {
+  const apy = parseApy("0");
+  const financing = { cashAvailable: 1_000_000_000n, leaseMonths: 1n };
+  const noMatch = { amount: null, reason: "noMatch" };
+  assert.deepEqual(breakEvenRent(610_000_000n, apy, 590_000_000n, financing), noMatch);
+  assert.deepEqual(breakEvenDeposit(700_000_000n, apy, 300_000_000n, 700_000n, financing), noMatch);
+});
+
+test("lower Wolse brokerage can put the break-even deposit above the Jeonse deposit", () => {
+  const jeonse = 100_000_000n;
+  const apy = parseApy("0");
+  const financing = { cashAvailable: 0n, rate: parseRate("1200"), wolseBrokerageRate: parseRate("0") };
+  assert.deepEqual(breakEvenDeposit(jeonse, apy, 0n, 0n, financing), { amount: 100_012_500n });
+  const noInterest = { ...financing, rate: parseRate("0") };
+  assert.deepEqual(breakEvenDeposit(jeonse, apy, 0n, 0n, noInterest), { amount: null, reason: "noMatch" });
+  const brokerageOnly = { ...noInterest, wolseBrokerageRate: parseRate("0.1") };
+  assert.deepEqual(breakEvenDeposit(jeonse, apy, 0n, 0n, brokerageOnly), { amount: 299_988_000n });
 });
 
 test("residential brokerage uses the rate and won cap for the transaction bracket", () => {

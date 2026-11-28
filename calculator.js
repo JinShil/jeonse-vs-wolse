@@ -33,6 +33,7 @@ const percent = 100n;
 const monthsPerYear = 12n;
 const monthlyPercentDenominator = percent * monthsPerYear;
 const zeroTaxRate = { units: 0n, scale: 1n };
+const defaultLeaseMonths = 24n;
 // Annual rent eligible for the Korean tax credit in 2026.
 const annualRentCreditCap = 10_000_000n;
 
@@ -77,70 +78,98 @@ function depositFinancing(deposit, savingsRate, { cashAvailable = null, rate = n
   return { loanNeeded, investableCash, loanInterest, investmentInterest };
 }
 
-function monthlyNetCost({ loanInterest, investmentInterest }, rent = 0n, rentCredit = 0n) {
-  if (loanInterest === null || investmentInterest === null || rent === null || rentCredit === null) return null;
-  return rent + loanInterest - investmentInterest - rentCredit;
+function leaseBrokerage(deposit, rent, rate, months = defaultLeaseMonths) {
+  const brokerage = brokerageFee(deposit, rent, rate);
+  // An omitted rate uses the default schedule. A null rate indicates invalid input.
+  const brokeragePerMonth = brokerage === null || rate === null || months === null || months <= 0n
+    ? null
+    : roundRatio(brokerage.fee, months);
+  return { brokerage, brokeragePerMonth };
+}
+
+function monthlyNetCost({ loanInterest, investmentInterest, brokeragePerMonth }, rent = 0n, rentCredit = 0n) {
+  if ([loanInterest, investmentInterest, brokeragePerMonth, rent, rentCredit].includes(null)) return null;
+  return rent + loanInterest + brokeragePerMonth - investmentInterest - rentCredit;
 }
 
 export function compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing = {}) {
   const savingsRate = afterTaxSavingsRate(annualReturn, financing.withholdingRate);
-  const jeonse = depositFinancing(jeonseDeposit, savingsRate, financing);
-  const wolse = depositFinancing(wolseDeposit, savingsRate, financing);
-  wolse.rentCredit = monthlyRentCredit(monthlyRent, financing.rentCreditRate);
+  const { leaseMonths, jeonseBrokerageRate, wolseBrokerageRate, rentCreditRate } = financing;
+  const jeonse = {
+    ...depositFinancing(jeonseDeposit, savingsRate, financing),
+    ...leaseBrokerage(jeonseDeposit, 0n, jeonseBrokerageRate, leaseMonths),
+  };
+  const wolse = {
+    ...depositFinancing(wolseDeposit, savingsRate, financing),
+    ...leaseBrokerage(wolseDeposit, monthlyRent, wolseBrokerageRate, leaseMonths),
+    rentCredit: monthlyRentCredit(monthlyRent, rentCreditRate),
+  };
   return { jeonseCost: monthlyNetCost(jeonse), wolseCost: monthlyNetCost(wolse, monthlyRent, wolse.rentCredit), jeonse, wolse };
 }
 
+function findBreakEven(lower, upper, target, costAt) {
+  // Both net rent and the capped fee can increase in steps. Check that the first
+  // amount reaching the target actually matches it.
+  while (lower < upper) {
+    const amount = (lower + upper) / 2n;
+    if (costAt(amount) < target) lower = amount + 1n;
+    else upper = amount;
+  }
+  return costAt(lower) === target ? { amount: lower } : { amount: null, reason: "noMatch" };
+}
+
 export function breakEvenRent(jeonseDeposit, annualReturn, wolseDeposit, financing = {}) {
-  const { jeonseCost, wolseCost } = compareLeases(jeonseDeposit, annualReturn, wolseDeposit, 0n, financing);
+  const { jeonseCost, wolseCost, wolse } = compareLeases(jeonseDeposit, annualReturn, wolseDeposit, 0n, financing);
   if (jeonseCost === null || wolseCost === null) return { amount: null, reason: "missingInputs" };
   const target = jeonseCost - wolseCost;
   if (target < 0n) return { amount: null, reason: "noMatch" };
   if (target === 0n) return { amount: 0n };
 
-  const { rentCreditRate = zeroTaxRate } = financing;
+  const { rentCreditRate = zeroTaxRate, wolseBrokerageRate, leaseMonths } = financing;
   const maxCredit = monthlyAmount(annualRentCreditCap, rentCreditRate);
   if (maxCredit === null) return { amount: null, reason: "missingInputs" };
-  let lower = target;
-  let upper = target + maxCredit;
-  // Net rent increases by at most one won per won of rent for credit rates from 0% to 100%.
-  while (lower < upper) {
-    const rent = (lower + upper) / 2n;
-    if (rent - monthlyRentCredit(rent, rentCreditRate) < target) lower = rent + 1n;
-    else upper = rent;
-  }
-  return { amount: lower };
+  const costAt = rent => monthlyNetCost({
+    ...wolse, ...leaseBrokerage(wolseDeposit, rent, wolseBrokerageRate, leaseMonths),
+  }, rent, monthlyRentCredit(rent, rentCreditRate));
+  // At this upper bound, the rent increase covers the gap even with the maximum
+  // tax credit. The brokerage charge is nondecreasing as rent rises.
+  return findBreakEven(0n, target + maxCredit, jeonseCost, costAt);
 }
 
 export function breakEvenDeposit(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing = {}) {
   const { jeonseCost, wolseCost, wolse: { rentCredit } } =
     compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing);
-  if (jeonseCost === null || monthlyRent === null || rentCredit === null) return { amount: null, reason: "missingInputs" };
+  const { cashAvailable, rate: loanRate = null, leaseMonths, wolseBrokerageRate } = financing;
+  if (jeonseCost === null || rentCredit === null || wolseBrokerageRate === null) {
+    return { amount: null, reason: "missingInputs" };
+  }
   if (wolseCost === jeonseCost) return { amount: wolseDeposit };
 
-  const { cashAvailable, rate: loanRate = null } = financing;
   const savingsRate = afterTaxSavingsRate(annualReturn, financing.withholdingRate);
-  const target = jeonseCost - monthlyRent + rentCredit;
-  let amount = cashAvailable;
-  if (target !== 0n) {
-    const investing = target < 0n;
-    if (investing && cashAvailable === 0n) return { amount: null, reason: "noMatch" };
-    const rate = investing ? savingsRate : loanRate;
-    if (rate === null) return { amount: null, reason: "missingInputs" };
-    if (rate.units === 0n) return { amount: null, reason: "noMatch" };
-    const interest = investing ? -target : target;
-    const principal = roundRatio(interest * monthlyPercentDenominator * rate.scale, rate.units);
-    amount = investing ? cashAvailable - principal : cashAvailable + principal;
+  const costAt = deposit => monthlyNetCost({
+    ...depositFinancing(deposit, savingsRate, financing),
+    ...leaseBrokerage(deposit, monthlyRent, wolseBrokerageRate, leaseMonths),
+  }, monthlyRent, rentCredit);
+  const cashCost = costAt(cashAvailable);
+  if (cashCost > jeonseCost && savingsRate === null && cashAvailable > 0n) {
+    return { amount: null, reason: "missingInputs" };
   }
 
-  if (amount < 0n) amount = 0n;
-  // With nonnegative rent, an attainable match can be found at or below the Jeonse deposit.
-  if (amount > jeonseDeposit) amount = jeonseDeposit;
-  // Verify the candidate using the same whole-won totals as the comparison.
-  const cost = monthlyNetCost(depositFinancing(amount, savingsRate, financing), monthlyRent, rentCredit);
-  return cost === jeonseCost ? { amount } : { amount: null, reason: "noMatch" };
+  const lower = savingsRate === null || cashCost < jeonseCost ? cashAvailable : 0n;
+  let upper = cashAvailable;
+  if (cashCost < jeonseCost) {
+    if (loanRate === null) return { amount: null, reason: "missingInputs" };
+    if (loanRate.units === 0n && wolseBrokerageRate?.units === 0n) return { amount: null, reason: "noMatch" };
+    // A positive loan or brokerage rate eventually raises costs to the target.
+    // A lower Wolse fee can make that deposit larger than the Jeonse deposit.
+    if (jeonseDeposit > upper) upper = jeonseDeposit;
+    while (costAt(upper) < jeonseCost) upper = upper * 2n + 1n;
+  }
+  return findBreakEven(lower, upper, jeonseCost, costAt);
 }
 
 // Residential lease limits from Article 20 and Appendix 1 of the Korean brokerage regulations.
+// At both rate decreases, the previous band's won cap keeps the fee nondecreasing.
 const smallLeaseThreshold = 50_000_000n;
 const brokerageBands = [
   { minimum: 1_500_000_000n, maxRateTenths: 6n },

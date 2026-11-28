@@ -8,8 +8,8 @@
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=25">
-  <script type="module" src="./app.js?v=25"></script>
+  <link rel="stylesheet" href="./styles.css?v=26">
+  <script type="module" src="./app.js?v=26"></script>
 </head>
 <body>
   <main class="page">
@@ -34,14 +34,14 @@
           <h3 data-i18n="netMonthlyCosts">Net monthly costs</h3>
           <dl class="cost-list">
             <div class="cost-row">
-              <dt><span class="jeonse" data-i18n="jeonse">Jeonse</span> <span class="cost-description" data-i18n="jeonseNetCost">Loan interest − after-tax savings interest</span></dt>
+              <dt><span class="jeonse" data-i18n="jeonse">Jeonse</span> <span class="cost-description" data-i18n="jeonseNetCost">Loan interest + brokerage − after-tax savings interest</span></dt>
               <dd>
                 <span id="jeonse-cost">—</span>
                 <span class="cost-track" aria-hidden="true"><span id="jeonse-bar"></span></span>
               </dd>
             </div>
             <div class="cost-row">
-              <dt><span class="wolse" data-i18n="wolse">Wolse</span> <span class="cost-description" data-i18n="wolseNetCost">Rent + loan interest − after-tax savings interest − rent credit</span></dt>
+              <dt><span class="wolse" data-i18n="wolse">Wolse</span> <span class="cost-description" data-i18n="wolseNetCost">Rent + loan interest + brokerage − after-tax savings interest − rent credit</span></dt>
               <dd>
                 <span id="wolse-cost">—</span>
                 <span class="cost-track" aria-hidden="true"><span id="wolse-bar"></span></span>
@@ -53,7 +53,7 @@
           <summary data-i18n="methodTitle">How are the costs calculated?</summary>
           <div class="method-content">
             <p data-i18n="methodDeposits">Both deposits are assumed to be returned in full. The Jeonse return shows what its full deposit could earn after tax.</p>
-            <p data-i18n="methodCosts">Net monthly cost is rent plus loan interest, minus after-tax interest on leftover cash and any rent credit. A negative cost means earnings and credits exceed monthly payments.</p>
+            <p data-i18n="methodCosts">Net monthly cost adds rent, loan interest, and the monthly brokerage share, then subtracts after-tax savings interest and any rent credit. A negative cost means earnings and credits exceed expenses.</p>
             <p data-i18n="methodInterest">The calculator divides the savings APY and annual loan rate by 12 to estimate monthly interest. It assumes an interest-only loan with a constant balance and rounds monthly amounts to whole won.</p>
             <p>
               <span data-i18n="methodWithholding">The 15.4% default for ordinary bank interest includes 14% national and 1.4% local income tax.</span>
@@ -65,7 +65,7 @@
               <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239025&amp;mi=6596" data-i18n="rentCreditSource">Rent credit eligibility</a>
             </p>
             <p>
-              <span data-i18n="methodBrokerage">One-time brokerage fees use Korea’s residential lease limits and are shown before VAT. Local ordinances set the applicable limits. Clear a rate to restore its default.</span>
+              <span data-i18n="methodBrokerage">The monthly comparison divides each one-time brokerage fee by the lease term. Fees are shown before VAT and use Korea’s residential lease limits. Local ordinances set the applicable limits. Clear a rate to restore its default.</span>
               <a href="https://www.myhome.go.kr/hws/portal/cont/selectHouseBrokerageFeeView.do" data-i18n="brokerageSource">Official brokerage schedule</a>
             </p>
           </div>
@@ -109,7 +109,8 @@
             </div>
             <div class="return-field">
               <label for="jeonse-brokerage-fee" data-i18n="brokerageFee">Brokerage fee</label>
-              <output id="jeonse-brokerage-fee" class="field" for="jeonse-deposit jeonse-brokerage-rate">—</output>
+              <output id="jeonse-brokerage-fee" class="field" for="jeonse-deposit jeonse-brokerage-rate" aria-describedby="jeonse-brokerage-monthly">—</output>
+              <p class="brokerage-limit" id="jeonse-brokerage-monthly"></p>
             </div>
           </div>
           <dl class="lease-financing">
@@ -207,7 +208,8 @@
             </div>
             <div class="return-field">
               <label for="wolse-brokerage-fee" data-i18n="brokerageFee">Brokerage fee</label>
-              <output id="wolse-brokerage-fee" class="field" for="wolse-deposit monthly-rent wolse-brokerage-rate">—</output>
+              <output id="wolse-brokerage-fee" class="field" for="wolse-deposit monthly-rent wolse-brokerage-rate" aria-describedby="wolse-brokerage-monthly">—</output>
+              <p class="brokerage-limit" id="wolse-brokerage-monthly"></p>
             </div>
           </div>
           <dl class="lease-financing">
@@ -250,6 +252,15 @@
                 </div>
               </div>
               <p class="error" id="cash-available-error"></p>
+            </div>
+            <div class="lease-term-field">
+              <label for="lease-months" data-i18n="leaseTerm">Lease term</label>
+              <div class="field">
+                <input id="lease-months" name="leaseMonths" type="number" min="1" step="1" inputmode="numeric"
+                       value="24" autocomplete="off" aria-describedby="lease-months-unit lease-months-error">
+                <span id="lease-months-unit" data-i18n="monthsUnit">months</span>
+              </div>
+              <p class="error" id="lease-months-error"></p>
             </div>
             <div class="financial-rates">
               <div>
