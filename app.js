@@ -1,5 +1,5 @@
 import { compareLeases, monthlyAmount, parseApy, parseDeposit, parseWon } from "./calculator.js?v=3";
-import { chooseLanguage, translations } from "./translations.js?v=2";
+import { chooseLanguage, translations } from "./translations.js?v=3";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
@@ -18,6 +18,10 @@ for (const element of document.querySelectorAll("[data-i18n]")) {
 
 const form = document.getElementById("lease-form");
 const { deposit, annualReturn, wolseDeposit, monthlyRent } = form.elements;
+const methodDetails = document.querySelector(".method");
+const amountInputs = [deposit, wolseDeposit, monthlyRent];
+const savedInputs = [...amountInputs, annualReturn];
+const storageKey = "jeonse-vs-wolse:state:v1";
 const depositStep = 10_000_000n;
 const depositDown = form.querySelector('button[aria-controls="jeonse-deposit"][data-step="-1"]');
 const wolseDepositDown = form.querySelector('button[aria-controls="wolse-deposit"][data-step="-1"]');
@@ -183,26 +187,67 @@ for (const [input, step] of [[deposit, stepDeposit], [annualReturn, stepRate], [
   });
 }
 
-annualReturn.addEventListener("blur", () => {
+function formatApyInput() {
   const rate = parseApy(annualReturn.value);
   if (rate !== null) annualReturn.value = formatApy(rate.units);
-});
+}
+
+function formatAmountInput(input) {
+  const amount = parseWon(input.value);
+  if (amount !== null) input.value = digits.format(amount);
+}
+
+function restoreWidgetState() {
+  let state;
+  try {
+    state = JSON.parse(localStorage.getItem(storageKey));
+  } catch {
+    return;
+  }
+  if (!state || typeof state !== "object" || Array.isArray(state)) return;
+
+  for (const input of savedInputs) {
+    if (typeof state[input.name] === "string") input.value = state[input.name];
+  }
+  for (const input of amountInputs) formatAmountInput(input);
+  formatApyInput();
+  if (typeof state.methodOpen === "boolean") methodDetails.open = state.methodOpen;
+}
+
+function saveWidgetState() {
+  const state = Object.fromEntries(savedInputs.map(input => [input.name, input.value]));
+  state.methodOpen = methodDetails.open;
+  try {
+    localStorage.setItem(storageKey, JSON.stringify(state));
+  } catch {
+    // The calculator can run with browser storage unavailable.
+  }
+}
 
 // Select the ungrouped amount for editing and restore digit grouping on blur.
-for (const input of [deposit, wolseDeposit, monthlyRent]) {
+annualReturn.addEventListener("blur", formatApyInput);
+for (const input of amountInputs) {
   input.addEventListener("focus", () => {
     const amount = parseWon(input.value);
     if (amount === null) return;
     input.value = String(amount);
     input.select();
   });
-  input.addEventListener("blur", () => {
-    const amount = parseWon(input.value);
-    if (amount !== null) input.value = digits.format(amount);
-  });
+  input.addEventListener("blur", () => formatAmountInput(input));
 }
 const syncWolseDeposit = bindAmountSlider(wolseDeposit);
 const syncMonthlyRent = bindAmountSlider(monthlyRent);
-form.addEventListener("input", updateComparison);
-form.addEventListener("submit", (event) => event.preventDefault());
+restoreWidgetState();
 updateComparison();
+
+form.addEventListener("input", () => {
+  updateComparison();
+  saveWidgetState();
+});
+form.addEventListener("submit", (event) => event.preventDefault());
+let detailsOpen = methodDetails.open;
+methodDetails.addEventListener("toggle", () => {
+  if (methodDetails.open === detailsOpen) return;
+  detailsOpen = methodDetails.open;
+  saveWidgetState();
+});

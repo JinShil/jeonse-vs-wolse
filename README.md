@@ -4,16 +4,16 @@ A browser calculator for comparing the effective monthly costs of two Korean ren
 
 ## How the comparison works
 
-The calculator assumes that you fund both deposits from savings and receive them back in full. The example starts with a ₩500,000,000 전세 deposit, a 4% APY, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent.
+The calculator assumes that you fund both deposits from savings and receive them back in full. The example starts with a ₩500,000,000 전세 deposit, a 3.5% APY, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent. The calculator saves your inputs and whether the calculation details are open in your browser so you can resume on your next visit.
 
 | Monthly amount | Calculation using APY as a percentage |
 | --- | --- |
 | 전세 cost | 전세 deposit × APY ÷ 1,200 |
 | 월세 cost | 월세 deposit × APY ÷ 1,200 + selected monthly rent |
 
-In the example, 전세 costs ₩1,666,667 per month and 월세 costs ₩1,250,000. Keeping the 월세 deposit fixed and raising monthly rent to ₩1,166,667 brings the two options to break-even. Below that rent, 월세 is cheaper. The verdict compares totals rounded to whole won.
+In the example, 전세 costs ₩1,458,333 per month and 월세 costs ₩1,187,500. Keeping the 월세 deposit fixed and raising monthly rent to ₩1,020,833 brings the two options to break-even. Below that rent, 월세 is cheaper. The verdict compares totals rounded to whole won.
 
-The 월세 deposit slider ends at the 전세 deposit and moves in ₩1,000,000 steps, with a shorter final step when needed. The monthly rent slider ends at twice the monthly interest on the 전세 deposit, rounded up to a ₩10,000 increment with a ₩10,000 minimum. When APY is zero or unavailable, the rent slider uses the 4% example APY to set its range. You can type an exact amount above either slider’s limit.
+The 월세 deposit slider ends at the 전세 deposit and moves in ₩1,000,000 steps, with a shorter final step when needed. The monthly rent slider ends at twice the monthly interest on the 전세 deposit, rounded up to a ₩10,000 increment with a ₩10,000 minimum. When APY is zero or unavailable, the rent slider uses the 3.5% example APY to set its range. You can type an exact amount above either slider’s limit.
 
 ## Local preview and tests
 
