@@ -8,8 +8,8 @@
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=27">
-  <script type="module" src="./app.js?v=27"></script>
+  <link rel="stylesheet" href="./styles.css?v=28">
+  <script type="module" src="./app.js?v=28"></script>
 </head>
 <body>
   <main class="page">
@@ -65,7 +65,7 @@
               <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239025&amp;mi=6596" data-i18n="rentCreditSource">Rent credit eligibility</a>
             </p>
             <p>
-              <span data-i18n="methodBrokerage">The monthly comparison divides each one-time brokerage fee by the lease term. Fees are shown before VAT and use Korea’s residential lease limits. Local ordinances set the applicable limits. Clear a rate to restore its default.</span>
+              <span data-i18n="methodBrokerage">The monthly comparison divides each one-time brokerage fee by that lease’s term. Fees are shown before VAT and use Korea’s residential lease limits. Local ordinances set the applicable limits. Clear a rate to restore its default.</span>
               <a href="https://www.myhome.go.kr/hws/portal/cont/selectHouseBrokerageFeeView.do" data-i18n="brokerageSource">Official brokerage schedule</a>
             </p>
           </div>
@@ -107,9 +107,20 @@
               <p class="brokerage-limit" id="jeonse-brokerage-rate-limit" aria-live="polite"></p>
               <p class="error" id="jeonse-brokerage-rate-error"></p>
             </div>
-            <div class="return-field">
-              <label for="jeonse-brokerage-fee" data-i18n="brokerageFee">Brokerage fee</label>
-              <output id="jeonse-brokerage-fee" class="field" for="jeonse-deposit jeonse-brokerage-rate">—</output>
+            <div class="brokerage-details">
+              <div>
+                <label for="jeonse-lease-months" data-i18n="leaseTerm">Lease term</label>
+                <div class="field">
+                  <input id="jeonse-lease-months" name="jeonseLeaseMonths" type="number" min="1" step="1" inputmode="numeric"
+                         value="24" autocomplete="off" aria-describedby="jeonse-lease-months-unit jeonse-lease-months-error">
+                  <span id="jeonse-lease-months-unit" data-i18n="monthsUnit">months</span>
+                </div>
+                <p class="error" id="jeonse-lease-months-error"></p>
+              </div>
+              <div class="return-field">
+                <label for="jeonse-brokerage-fee" data-i18n="brokerageFee">Brokerage fee</label>
+                <output id="jeonse-brokerage-fee" class="field" for="jeonse-deposit jeonse-brokerage-rate">—</output>
+              </div>
             </div>
           </div>
           <dl class="lease-financing">
@@ -135,7 +146,7 @@
             </div>
             <div>
               <dt><label for="jeonse-brokerage-monthly" data-i18n="monthlyBrokerageFee">Monthly brokerage fee</label></dt>
-              <dd><output id="jeonse-brokerage-monthly" for="jeonse-deposit jeonse-brokerage-rate lease-months" aria-live="off">—</output></dd>
+              <dd><output id="jeonse-brokerage-monthly" for="jeonse-deposit jeonse-brokerage-rate jeonse-lease-months" aria-live="off">—</output></dd>
             </div>
           </dl>
         </section>
@@ -209,9 +220,20 @@
               <p class="brokerage-limit" id="wolse-brokerage-rate-limit" aria-live="polite"></p>
               <p class="error" id="wolse-brokerage-rate-error"></p>
             </div>
-            <div class="return-field">
-              <label for="wolse-brokerage-fee" data-i18n="brokerageFee">Brokerage fee</label>
-              <output id="wolse-brokerage-fee" class="field" for="wolse-deposit monthly-rent wolse-brokerage-rate">—</output>
+            <div class="brokerage-details">
+              <div>
+                <label for="wolse-lease-months" data-i18n="leaseTerm">Lease term</label>
+                <div class="field">
+                  <input id="wolse-lease-months" name="wolseLeaseMonths" type="number" min="1" step="1" inputmode="numeric"
+                         value="24" autocomplete="off" aria-describedby="wolse-lease-months-unit wolse-lease-months-error">
+                  <span id="wolse-lease-months-unit" data-i18n="monthsUnit">months</span>
+                </div>
+                <p class="error" id="wolse-lease-months-error"></p>
+              </div>
+              <div class="return-field">
+                <label for="wolse-brokerage-fee" data-i18n="brokerageFee">Brokerage fee</label>
+                <output id="wolse-brokerage-fee" class="field" for="wolse-deposit monthly-rent wolse-brokerage-rate">—</output>
+              </div>
             </div>
           </div>
           <dl class="lease-financing">
@@ -237,7 +259,7 @@
             </div>
             <div>
               <dt><label for="wolse-brokerage-monthly" data-i18n="monthlyBrokerageFee">Monthly brokerage fee</label></dt>
-              <dd><output id="wolse-brokerage-monthly" for="wolse-deposit monthly-rent wolse-brokerage-rate lease-months" aria-live="off">—</output></dd>
+              <dd><output id="wolse-brokerage-monthly" for="wolse-deposit monthly-rent wolse-brokerage-rate wolse-lease-months" aria-live="off">—</output></dd>
             </div>
           </dl>
         </section>
@@ -262,15 +284,6 @@
                 </div>
               </div>
               <p class="error" id="cash-available-error"></p>
-            </div>
-            <div class="lease-term-field">
-              <label for="lease-months" data-i18n="leaseTerm">Lease term</label>
-              <div class="field">
-                <input id="lease-months" name="leaseMonths" type="number" min="1" step="1" inputmode="numeric"
-                       value="24" autocomplete="off" aria-describedby="lease-months-unit lease-months-error">
-                <span id="lease-months-unit" data-i18n="monthsUnit">months</span>
-              </div>
-              <p class="error" id="lease-months-error"></p>
             </div>
             <div class="financial-rates">
               <div>

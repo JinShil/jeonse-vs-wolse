@@ -4,11 +4,11 @@ A browser calculator for comparing the net monthly costs of two Korean rental ar
 
 ## How the comparison works
 
-The calculator assumes that you receive both deposits back in full. The Financial system section sets available cash, the lease term, the annual loan rate, the before-tax savings APY, and both tax rates. Each option borrows any shortfall with an interest-only loan and invests any cash left after the deposit at the savings APY. The 전세 and 월세 panels each show the loan needed, cash left to invest, monthly loan interest, and after-tax savings interest. The example starts with a ₩500,000,000 전세 deposit, a 3.5% APY, ₩300,000,000 in available cash, a 5% annual loan rate, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent.
+The calculator assumes that you receive both deposits back in full. The Financial system section sets available cash, the annual loan rate, the before-tax savings APY, and both tax rates. Each option borrows any shortfall with an interest-only loan and invests any cash left after the deposit at the savings APY. The 전세 and 월세 panels each show the loan needed, cash left to invest, monthly loan interest, and after-tax savings interest. The example starts with a ₩500,000,000 전세 deposit, a 3.5% APY, ₩300,000,000 in available cash, a 5% annual loan rate, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent.
 
-The calculator saves your inputs in your browser. If you saved a loan amount in an earlier version, the calculator subtracts that amount from your larger deposit to infer your available cash, with a minimum of ₩0.
+The calculator saves your inputs in your browser. If you saved a shared lease term in an earlier version, both cards start with that value. If you saved a loan amount in an earlier version, the calculator subtracts that amount from your larger deposit to infer your available cash, with a minimum of ₩0.
 
-For amount and rate fields, press Enter or move focus to save an edit. Press Escape to restore the value the field had when you focused it.
+Press Enter or move focus to save an input edit. Press Escape to restore the value the field had when you focused it.
 
 | Amount | Calculation |
 | --- | --- |
@@ -17,7 +17,7 @@ For amount and rate fields, press Enter or move focus to save an edit. Press Esc
 | Monthly loan interest | Loan needed × annual loan rate ÷ 1,200 |
 | Monthly investment interest after tax | Cash left to invest × savings APY ÷ 1,200 × (1 − withholding rate ÷ 100) |
 | Estimated monthly rent credit | min(12 × monthly rent, ₩10,000,000) × rent credit rate ÷ 1,200 |
-| Monthly brokerage share | One-time brokerage fee ÷ lease term in months |
+| Monthly brokerage share | One-time brokerage fee ÷ that lease’s term in months |
 | Net monthly cost | Monthly rent + monthly loan interest + monthly brokerage share − monthly after-tax investment interest − monthly rent credit |
 
 The interest withholding rate defaults to 15.4% for ordinary bank interest, including 14% national income tax and 1.4% local income tax. [National Tax Service rates](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7703) · [Local Tax Act, Article 103-13](https://www.law.go.kr/LSW/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=1000226093)
@@ -34,7 +34,7 @@ The Break even buttons solve for the 월세 deposit or monthly rent while holdin
 
 Each lease shows the tenant’s one-time brokerage fee before VAT using Korea’s national residential lease caps. For 전세, the transaction amount is the deposit. For 월세, it is the deposit plus 100 times monthly rent. If that sum is below ₩50,000,000, the calculator uses 70 times monthly rent instead. The applicable city or provincial ordinance sets the local ceiling within the national limits. [Article 20 and Appendix 1 schedule](https://www.myhome.go.kr/hws/portal/cont/selectHouseBrokerageFeeView.do)
 
-The default rate follows the transaction bracket. You can enter a negotiated rate and clear it to restore the default. The calculator applies the bracket’s rate ceiling and any fixed fee cap, then rounds down to whole won. At the opening values, both rates default to 0.3%, resulting in a ₩1,500,000 fee for 전세 and ₩675,000 for 월세. Set the lease term in Financial system to compare both fees over a different number of months.
+The default rate follows the transaction bracket. You can enter a negotiated rate and clear it to restore the default. The calculator applies the bracket’s rate ceiling and any fixed fee cap, then rounds down to whole won. At the opening values, both rates default to 0.3%, resulting in a ₩1,500,000 fee for 전세 and ₩675,000 for 월세. Each lease card has an adjustable term, set to 24 months by default.
 
 ## Local preview and tests
 

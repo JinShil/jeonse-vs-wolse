@@ -35,7 +35,7 @@ test("the opening example favors 월세 by ₩600,333 per month after tax and br
   });
 });
 
-test("monthly costs use the chosen term and negotiated rates within the brokerage limits", () => {
+test("monthly costs use each lease's term and negotiated rates within the brokerage limits", () => {
   const deposit = 200_000_000n;
   const apy = parseApy("0");
   const financing = { cashAvailable: deposit, jeonseBrokerageRate: parseRate("0.5"), wolseBrokerageRate: parseRate("0.1") };
@@ -45,6 +45,10 @@ test("monthly costs use the chosen term and negotiated rates within the brokerag
   assert.deepEqual(netCosts(yearly), { jeonseCost: 50_000n, wolseCost: 17_675n });
   const threeYears = compareLeases(deposit, apy, deposit, 1_000n, { ...financing, leaseMonths: 36n });
   assert.deepEqual(netCosts(threeYears), { jeonseCost: 16_667n, wolseCost: 6_558n });
+  const differentTerms = compareLeases(deposit, apy, deposit, 1_000n, {
+    ...financing, jeonseLeaseMonths: 12n, wolseLeaseMonths: 36n,
+  });
+  assert.deepEqual(netCosts(differentTerms), { jeonseCost: 50_000n, wolseCost: 6_558n });
   for (const leaseMonths of [null, 0n, -1n]) {
     const invalid = compareLeases(deposit, apy, deposit, 1_000n, { ...financing, leaseMonths });
     assert.deepEqual(netCosts(invalid), { jeonseCost: null, wolseCost: null });
@@ -52,6 +56,8 @@ test("monthly costs use the chosen term and negotiated rates within the brokerag
   }
   const invalidRate = compareLeases(deposit, apy, deposit, 1_000n, { ...financing, wolseBrokerageRate: null });
   assert.deepEqual(netCosts(invalidRate), { jeonseCost: 25_000n, wolseCost: null });
+  const invalidTerm = compareLeases(deposit, apy, deposit, 1_000n, { ...financing, jeonseLeaseMonths: null });
+  assert.deepEqual(netCosts(invalidTerm), { jeonseCost: null, wolseCost: 9_338n });
 });
 
 test("withholding reduces both leases' savings earnings before whole-won rounding", () => {
@@ -268,6 +274,22 @@ test("break-even deposit includes brokerage, rent credit, and after-tax savings"
     const { jeonseCost, wolseCost } = compareLeases(jeonse, apy, result.amount, rent, financing);
     assert.equal(jeonseCost, wolseCost);
   }
+});
+
+test("both break-even calculations use the separate lease terms", () => {
+  const apy = parseApy("3.5");
+  const jeonse = 500_000_000n;
+  const wolse = 150_000_000n;
+  const rent = 750_000n;
+  const financing = {
+    cashAvailable: 300_000_000n, rate: parseRate("5"), ...koreanTaxRates,
+    jeonseLeaseMonths: 12n, wolseLeaseMonths: 36n,
+  };
+  assert.deepEqual(breakEvenRent(jeonse, apy, wolse, financing), { amount: 1_429_049n });
+  assert.deepEqual(breakEvenDeposit(jeonse, apy, wolse, rent, financing), { amount: 368_137_080n });
+  const invalidTerm = { ...financing, wolseLeaseMonths: null };
+  assert.deepEqual(breakEvenRent(jeonse, apy, wolse, invalidTerm), { amount: null, reason: "missingInputs" });
+  assert.deepEqual(breakEvenDeposit(jeonse, apy, wolse, rent, invalidTerm), { amount: null, reason: "missingInputs" });
 });
 
 test("break-even reports missing inputs and impossible matches", () => {

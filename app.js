@@ -1,8 +1,8 @@
 import {
   afterTaxSavingsRate, breakEvenDeposit, breakEvenRent, compareLeases, monthlyAmount, parseApy,
   parseDeposit, parseRate, parseTaxRate, parseWon,
-} from "./calculator.js?v=11";
-import { chooseLanguage, translations } from "./translations.js?v=17";
+} from "./calculator.js?v=12";
+import { chooseLanguage, translations } from "./translations.js?v=18";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
@@ -21,12 +21,13 @@ for (const element of document.querySelectorAll("[data-i18n]")) {
 
 const form = document.getElementById("lease-form");
 const {
-  deposit, annualReturn, cashAvailable, leaseMonths, loanRate, withholdingRate, rentCreditRate,
-  wolseDeposit, monthlyRent, jeonseBrokerageRate, wolseBrokerageRate,
+  deposit, annualReturn, cashAvailable, loanRate, withholdingRate, rentCreditRate,
+  wolseDeposit, monthlyRent, jeonseBrokerageRate, wolseBrokerageRate, jeonseLeaseMonths, wolseLeaseMonths,
 } = form.elements;
 const methodDetails = document.querySelector(".method");
 const amountInputs = [deposit, cashAvailable, wolseDeposit, monthlyRent];
-const savedInputs = [...amountInputs, leaseMonths, annualReturn, loanRate, withholdingRate, rentCreditRate];
+const leaseTermInputs = [jeonseLeaseMonths, wolseLeaseMonths];
+const savedInputs = [...amountInputs, ...leaseTermInputs, annualReturn, loanRate, withholdingRate, rentCreditRate];
 const brokerageRateInputs = [jeonseBrokerageRate, wolseBrokerageRate];
 const customBrokerageRateInputs = new Set();
 const storageKey = "jeonse-vs-wolse:state:v1";
@@ -151,7 +152,8 @@ function readComparisonInputs() {
     rent: parseWon(monthlyRent.value),
     financing: {
       cashAvailable: parseWon(cashAvailable.value),
-      leaseMonths: parseDeposit(leaseMonths.value),
+      jeonseLeaseMonths: parseDeposit(jeonseLeaseMonths.value),
+      wolseLeaseMonths: parseDeposit(wolseLeaseMonths.value),
       rate: parseRate(loanRate.value),
       withholdingRate: parseTaxRate(withholdingRate.value),
       rentCreditRate: parseTaxRate(rentCreditRate.value),
@@ -171,7 +173,9 @@ function updateComparison() {
   showError(deposit, amount === null, messages.jeonseDepositError);
   showError(annualReturn, savingsRate === null, messages.apyError);
   showError(cashAvailable, availableCash === null, messages.cashAvailableError);
-  showError(leaseMonths, financing.leaseMonths === null, messages.leaseTermError);
+  for (const input of leaseTermInputs) {
+    showError(input, financing[input.name] === null, messages.leaseTermError);
+  }
   showError(loanRate, loanRequired && borrowingRate === null, messages.loanRateError);
   showError(withholdingRate, financing.withholdingRate === null, messages.taxRateError);
   showError(rentCreditRate, financing.rentCreditRate === null, messages.taxRateError);
@@ -320,6 +324,12 @@ function restoreWidgetState() {
 
   for (const input of savedInputs) {
     if (typeof state[input.name] === "string") input.value = state[input.name];
+  }
+  const previousLeaseMonths = typeof state.leaseMonths === "string" ? parseDeposit(state.leaseMonths) : null;
+  if (previousLeaseMonths !== null) {
+    for (const input of leaseTermInputs) {
+      if (typeof state[input.name] !== "string") input.value = String(previousLeaseMonths);
+    }
   }
   if (typeof state.cashAvailable !== "string" && typeof state.loanAmount === "string") {
     const previousLoan = state.loanAmount.trim() === "" ? 0n : parseWon(state.loanAmount);
