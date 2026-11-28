@@ -29,12 +29,35 @@ export function parseApy(text) {
   return { units: roundRatio(rate.units * scale, rate.scale), scale };
 }
 
-const monthlyPercentDenominator = 1200n;
+const percent = 100n;
+const monthsPerYear = 12n;
+const monthlyPercentDenominator = percent * monthsPerYear;
+const zeroTaxRate = { units: 0n, scale: 1n };
+// Annual rent eligible for the Korean tax credit in 2026.
+const annualRentCreditCap = 10_000_000n;
+
+export function parseTaxRate(text) {
+  const rate = parseRate(text);
+  return rate !== null && rate.units <= percent * rate.scale ? rate : null;
+}
+
+export function afterTaxSavingsRate(rate, withholdingRate = zeroTaxRate) {
+  if (rate === null || withholdingRate === null) return null;
+  const taxScale = percent * withholdingRate.scale;
+  return { units: rate.units * (taxScale - withholdingRate.units), scale: rate.scale * taxScale };
+}
 
 export function monthlyAmount(principal, rate) {
   if (principal === 0n) return 0n;
   if (principal === null || rate === null) return null;
   return roundRatio(principal * rate.units, monthlyPercentDenominator * rate.scale);
+}
+
+function monthlyRentCredit(rent, rate = zeroTaxRate) {
+  if (rent === null) return null;
+  const annualRent = rent * monthsPerYear;
+  const eligibleRent = annualRent < annualRentCreditCap ? annualRent : annualRentCreditCap;
+  return monthlyAmount(eligibleRent, rate);
 }
 
 export function loanPrincipal(deposit, cashAvailable) {
@@ -54,36 +77,54 @@ function depositFinancing(deposit, savingsRate, { cashAvailable = null, rate = n
   return { loanNeeded, investableCash, loanInterest, investmentInterest };
 }
 
-function monthlyNetCost({ loanInterest, investmentInterest }, rent = 0n) {
-  if (loanInterest === null || investmentInterest === null || rent === null) return null;
-  return rent + loanInterest - investmentInterest;
+function monthlyNetCost({ loanInterest, investmentInterest }, rent = 0n, rentCredit = 0n) {
+  if (loanInterest === null || investmentInterest === null || rent === null || rentCredit === null) return null;
+  return rent + loanInterest - investmentInterest - rentCredit;
 }
 
 export function compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing = {}) {
-  const jeonse = depositFinancing(jeonseDeposit, annualReturn, financing);
-  const wolse = depositFinancing(wolseDeposit, annualReturn, financing);
-  return { jeonseCost: monthlyNetCost(jeonse), wolseCost: monthlyNetCost(wolse, monthlyRent), jeonse, wolse };
+  const savingsRate = afterTaxSavingsRate(annualReturn, financing.withholdingRate);
+  const jeonse = depositFinancing(jeonseDeposit, savingsRate, financing);
+  const wolse = depositFinancing(wolseDeposit, savingsRate, financing);
+  wolse.rentCredit = monthlyRentCredit(monthlyRent, financing.rentCreditRate);
+  return { jeonseCost: monthlyNetCost(jeonse), wolseCost: monthlyNetCost(wolse, monthlyRent, wolse.rentCredit), jeonse, wolse };
 }
 
 export function breakEvenRent(jeonseDeposit, annualReturn, wolseDeposit, financing = {}) {
   const { jeonseCost, wolseCost } = compareLeases(jeonseDeposit, annualReturn, wolseDeposit, 0n, financing);
   if (jeonseCost === null || wolseCost === null) return { amount: null, reason: "missingInputs" };
-  const amount = jeonseCost - wolseCost;
-  return amount < 0n ? { amount: null, reason: "noMatch" } : { amount };
+  const target = jeonseCost - wolseCost;
+  if (target < 0n) return { amount: null, reason: "noMatch" };
+  if (target === 0n) return { amount: 0n };
+
+  const { rentCreditRate = zeroTaxRate } = financing;
+  const maxCredit = monthlyAmount(annualRentCreditCap, rentCreditRate);
+  if (maxCredit === null) return { amount: null, reason: "missingInputs" };
+  let lower = target;
+  let upper = target + maxCredit;
+  // Net rent increases by at most one won per won of rent for credit rates from 0% to 100%.
+  while (lower < upper) {
+    const rent = (lower + upper) / 2n;
+    if (rent - monthlyRentCredit(rent, rentCreditRate) < target) lower = rent + 1n;
+    else upper = rent;
+  }
+  return { amount: lower };
 }
 
 export function breakEvenDeposit(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing = {}) {
-  const { jeonseCost, wolseCost } = compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing);
-  if (jeonseCost === null || monthlyRent === null) return { amount: null, reason: "missingInputs" };
+  const { jeonseCost, wolseCost, wolse: { rentCredit } } =
+    compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing);
+  if (jeonseCost === null || monthlyRent === null || rentCredit === null) return { amount: null, reason: "missingInputs" };
   if (wolseCost === jeonseCost) return { amount: wolseDeposit };
 
   const { cashAvailable, rate: loanRate = null } = financing;
-  const target = jeonseCost - monthlyRent;
+  const savingsRate = afterTaxSavingsRate(annualReturn, financing.withholdingRate);
+  const target = jeonseCost - monthlyRent + rentCredit;
   let amount = cashAvailable;
   if (target !== 0n) {
     const investing = target < 0n;
     if (investing && cashAvailable === 0n) return { amount: null, reason: "noMatch" };
-    const rate = investing ? annualReturn : loanRate;
+    const rate = investing ? savingsRate : loanRate;
     if (rate === null) return { amount: null, reason: "missingInputs" };
     if (rate.units === 0n) return { amount: null, reason: "noMatch" };
     const interest = investing ? -target : target;
@@ -95,7 +136,7 @@ export function breakEvenDeposit(jeonseDeposit, annualReturn, wolseDeposit, mont
   // With nonnegative rent, an attainable match can be found at or below the Jeonse deposit.
   if (amount > jeonseDeposit) amount = jeonseDeposit;
   // Verify the candidate using the same whole-won totals as the comparison.
-  const cost = monthlyNetCost(depositFinancing(amount, annualReturn, financing), monthlyRent);
+  const cost = monthlyNetCost(depositFinancing(amount, savingsRate, financing), monthlyRent, rentCredit);
   return cost === jeonseCost ? { amount } : { amount: null, reason: "noMatch" };
 }
 

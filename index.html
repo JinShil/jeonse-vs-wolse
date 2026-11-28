@@ -8,8 +8,8 @@
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=24">
-  <script type="module" src="./app.js?v=24"></script>
+  <link rel="stylesheet" href="./styles.css?v=25">
+  <script type="module" src="./app.js?v=25"></script>
 </head>
 <body>
   <main class="page">
@@ -34,14 +34,14 @@
           <h3 data-i18n="netMonthlyCosts">Net monthly costs</h3>
           <dl class="cost-list">
             <div class="cost-row">
-              <dt><span class="jeonse" data-i18n="jeonse">Jeonse</span> <span class="cost-description" data-i18n="jeonseNetCost">Loan interest − investment interest</span></dt>
+              <dt><span class="jeonse" data-i18n="jeonse">Jeonse</span> <span class="cost-description" data-i18n="jeonseNetCost">Loan interest − after-tax savings interest</span></dt>
               <dd>
                 <span id="jeonse-cost">—</span>
                 <span class="cost-track" aria-hidden="true"><span id="jeonse-bar"></span></span>
               </dd>
             </div>
             <div class="cost-row">
-              <dt><span class="wolse" data-i18n="wolse">Wolse</span> <span class="cost-description" data-i18n="wolseNetCost">Rent + loan interest − investment interest</span></dt>
+              <dt><span class="wolse" data-i18n="wolse">Wolse</span> <span class="cost-description" data-i18n="wolseNetCost">Rent + loan interest − after-tax savings interest − rent credit</span></dt>
               <dd>
                 <span id="wolse-cost">—</span>
                 <span class="cost-track" aria-hidden="true"><span id="wolse-bar"></span></span>
@@ -52,9 +52,18 @@
         <details class="method">
           <summary data-i18n="methodTitle">How are the costs calculated?</summary>
           <div class="method-content">
-            <p data-i18n="methodDeposits">Both deposits are assumed to be returned in full. The monthly return in the Jeonse row shows what its full deposit could earn in savings.</p>
-            <p data-i18n="methodCosts">Net monthly cost is rent plus loan interest, minus the interest earned on cash left after the deposit. A negative cost means the investment interest exceeds the monthly payments.</p>
-            <p data-i18n="methodInterest">The calculator divides the savings APY and annual loan rate by 12 to estimate monthly interest. It assumes an interest-only loan with a constant balance and rounds interest to whole won.</p>
+            <p data-i18n="methodDeposits">Both deposits are assumed to be returned in full. The Jeonse return shows what its full deposit could earn after tax.</p>
+            <p data-i18n="methodCosts">Net monthly cost is rent plus loan interest, minus after-tax interest on leftover cash and any rent credit. A negative cost means earnings and credits exceed monthly payments.</p>
+            <p data-i18n="methodInterest">The calculator divides the savings APY and annual loan rate by 12 to estimate monthly interest. It assumes an interest-only loan with a constant balance and rounds monthly amounts to whole won.</p>
+            <p>
+              <span data-i18n="methodWithholding">The 15.4% default for ordinary bank interest includes 14% national and 1.4% local income tax.</span>
+              <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7703" data-i18n="withholdingSource">National rates</a>
+              · <a href="https://www.law.go.kr/LSW/lsLawLinkInfo.do?chrClsCd=010202&amp;lsJoLnkSeq=1000226093" data-i18n="localTaxSource">Local tax law</a>
+            </p>
+            <p>
+              <span data-i18n="methodRentCredit">For 2026, eligible renters receive a 15% credit on up to ₩10 million of annual rent. The rate is 17% with gross pay of up to ₩55 million and comprehensive income of up to ₩45 million. The estimate assumes a full year of rent and spreads the annual credit over 12 months.</span>
+              <a href="https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239025&amp;mi=6596" data-i18n="rentCreditSource">Rent credit eligibility</a>
+            </p>
             <p>
               <span data-i18n="methodBrokerage">One-time brokerage fees use Korea’s residential lease limits and are shown before VAT. Local ordinances set the applicable limits. Clear a rate to restore its default.</span>
               <a href="https://www.myhome.go.kr/hws/portal/cont/selectHouseBrokerageFeeView.do" data-i18n="brokerageSource">Official brokerage schedule</a>
@@ -83,8 +92,8 @@
               <p class="error" id="jeonse-deposit-error"></p>
             </div>
             <div class="return-field">
-              <label for="jeonse-monthly-return" data-i18n="monthlyReturn">Monthly return</label>
-              <output id="jeonse-monthly-return" class="field" for="jeonse-deposit annual-return">—</output>
+              <label for="jeonse-monthly-return" data-i18n="monthlyReturn">Net monthly return</label>
+              <output id="jeonse-monthly-return" class="field" for="jeonse-deposit annual-return withholding-rate">—</output>
             </div>
           </div>
           <div class="brokerage-fields" role="group" aria-label="Jeonse brokerage" data-i18n="jeonseBrokerage" data-i18n-attribute="aria-label">
@@ -117,8 +126,8 @@
               <dd><output id="jeonse-investable-cash" for="jeonse-deposit cash-available" aria-live="off">—</output></dd>
             </div>
             <div>
-              <dt><label for="jeonse-investment-interest" data-i18n="monthlyInvestmentInterest">Monthly interest earned</label></dt>
-              <dd><output id="jeonse-investment-interest" for="jeonse-deposit cash-available annual-return" aria-live="off">—</output></dd>
+              <dt><label for="jeonse-investment-interest" data-i18n="monthlyInvestmentInterest">Monthly interest after tax</label></dt>
+              <dd><output id="jeonse-investment-interest" for="jeonse-deposit cash-available annual-return withholding-rate" aria-live="off">—</output></dd>
             </div>
           </dl>
         </section>
@@ -180,6 +189,10 @@
             </div>
             <p class="error" id="monthly-rent-error"></p>
             <p class="break-even-status" id="monthly-rent-break-even-status" role="status"></p>
+            <div class="rent-credit">
+              <label for="wolse-rent-credit" data-i18n="monthlyRentCredit">Est. monthly rent credit</label>
+              <output id="wolse-rent-credit" for="monthly-rent rent-credit-rate" aria-live="off">—</output>
+            </div>
           </div>
           <div class="brokerage-fields" role="group" aria-label="Wolse brokerage" data-i18n="wolseBrokerage" data-i18n-attribute="aria-label">
             <div>
@@ -211,8 +224,8 @@
               <dd><output id="wolse-investable-cash" for="wolse-deposit cash-available" aria-live="off">—</output></dd>
             </div>
             <div>
-              <dt><label for="wolse-investment-interest" data-i18n="monthlyInvestmentInterest">Monthly interest earned</label></dt>
-              <dd><output id="wolse-investment-interest" for="wolse-deposit cash-available annual-return" aria-live="off">—</output></dd>
+              <dt><label for="wolse-investment-interest" data-i18n="monthlyInvestmentInterest">Monthly interest after tax</label></dt>
+              <dd><output id="wolse-investment-interest" for="wolse-deposit cash-available annual-return withholding-rate" aria-live="off">—</output></dd>
             </div>
           </dl>
         </section>
@@ -261,7 +274,7 @@
                   <input id="annual-return" name="annualReturn" type="number" min="0" step="0.1" inputmode="decimal" value="3.5"
                          autocomplete="off" spellcheck="false" aria-describedby="annual-return-error annual-return-unit">
                   <span aria-hidden="true">%</span>
-                  <span id="annual-return-unit" class="sr-only" data-i18n="apyHelp">Annual percentage yield on your savings, rounded to one decimal place.</span>
+                  <span id="annual-return-unit" class="sr-only" data-i18n="apyHelp">Annual percentage yield on your savings before tax, rounded to one decimal place.</span>
                   <div class="stepper">
                     <button type="button" data-step="1" aria-controls="annual-return" aria-label="Increase APY by 0.1 percentage points"
                             data-i18n="increaseApy" data-i18n-attribute="aria-label">▴</button>
@@ -271,6 +284,27 @@
                 </div>
                 <p class="error" id="annual-return-error"></p>
               </div>
+            </div>
+            <div class="financial-rates tax-rates">
+              <div>
+                <label for="withholding-rate" data-i18n="withholdingRate">Interest withholding</label>
+                <div class="field">
+                  <input id="withholding-rate" name="withholdingRate" type="number" min="0" max="100" step="0.1" inputmode="decimal"
+                         value="15.4" autocomplete="off" aria-describedby="withholding-rate-error">
+                  <span aria-hidden="true">%</span>
+                </div>
+                <p class="error" id="withholding-rate-error"></p>
+              </div>
+              <div>
+                <label for="rent-credit-rate" data-i18n="rentCreditRate">Rent tax credit rate</label>
+                <div class="field">
+                  <input id="rent-credit-rate" name="rentCreditRate" type="number" min="0" max="100" step="0.1" inputmode="decimal"
+                         value="15" autocomplete="off" aria-describedby="rent-credit-rate-error rent-credit-hint">
+                  <span aria-hidden="true">%</span>
+                </div>
+                <p class="error" id="rent-credit-rate-error"></p>
+              </div>
+              <p class="tax-credit-hint" id="rent-credit-hint" data-i18n="rentCreditHint">Use 17% for the lower-income tier or 0% if ineligible.</p>
             </div>
           </div>
         </section>

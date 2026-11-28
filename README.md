@@ -4,21 +4,26 @@ A browser calculator for comparing the net monthly costs of two Korean rental ar
 
 ## How the comparison works
 
-The calculator assumes that you receive both deposits back in full. The Financial system section sets the available cash, annual loan rate, and savings APY for both options. Each option borrows any shortfall with an interest-only loan and invests any cash left after the deposit at the savings APY. The 전세 and 월세 panels each show the loan needed, cash left to invest, and monthly interest paid and earned. The example starts with a ₩500,000,000 전세 deposit, a 3.5% APY, ₩300,000,000 in available cash, a 5% annual loan rate, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent.
+The calculator assumes that you receive both deposits back in full. The Financial system section sets available cash, the annual loan rate, the before-tax savings APY, and both tax rates. Each option borrows any shortfall with an interest-only loan and invests any cash left after the deposit at the savings APY. The 전세 and 월세 panels each show the loan needed, cash left to invest, monthly loan interest, and after-tax savings interest. The example starts with a ₩500,000,000 전세 deposit, a 3.5% APY, ₩300,000,000 in available cash, a 5% annual loan rate, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent.
 
 The calculator saves your inputs in your browser. If you saved a loan amount in an earlier version, the calculator subtracts that amount from your larger deposit to infer your available cash, with a minimum of ₩0.
 
 For amount and rate fields, press Enter or move focus to save an edit. Press Escape to restore the value the field had when you focused it.
 
-| Amount | Calculation using annual rates as percentages |
+| Amount | Calculation |
 | --- | --- |
 | Loan needed | Deposit minus available cash, with a minimum of ₩0 |
 | Cash left to invest | Available cash minus deposit, with a minimum of ₩0 |
 | Monthly loan interest | Loan needed × annual loan rate ÷ 1,200 |
-| Monthly investment interest | Cash left to invest × savings APY ÷ 1,200 |
-| Net monthly cost | Monthly rent + monthly loan interest − monthly investment interest |
+| Monthly investment interest after tax | Cash left to invest × savings APY ÷ 1,200 × (1 − withholding rate ÷ 100) |
+| Estimated monthly rent credit | min(12 × monthly rent, ₩10,000,000) × rent credit rate ÷ 1,200 |
+| Net monthly cost | Monthly rent + monthly loan interest − monthly after-tax investment interest − monthly rent credit |
 
-In the example, 전세 borrows ₩200,000,000 and pays ₩833,333 per month in interest. 월세 invests the remaining ₩150,000,000 and earns ₩437,500 per month, bringing its net monthly cost to ₩312,500. Keeping the 월세 deposit fixed and raising monthly rent to ₩1,270,833 brings the two options to break-even. Below that rent, 월세 is cheaper. The calculator rounds interest to whole won before subtracting earnings from costs.
+The interest withholding rate defaults to 15.4% for ordinary bank interest, including 14% national income tax and 1.4% local income tax. [National Tax Service rates](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=7703) · [Local Tax Act, Article 103-13](https://www.law.go.kr/LSW/lsLawLinkInfo.do?chrClsCd=010202&lsJoLnkSeq=1000226093)
+
+The 2026 월세 tax credit defaults to 15% for eligible renters. Qualifying renters with gross pay of up to ₩55 million and comprehensive income of up to ₩45 million can enter 17%. Enter 0% if ineligible. The estimate assumes a full year at the entered rent and enough income tax to claim the credit. It averages the annual credit over 12 months. [National Tax Service eligibility and limits](https://www.nts.go.kr/nts/cm/cntnts/cntntsView.do?cntntsId=239025&mi=6596)
+
+In the example, 전세 borrows ₩200,000,000 and pays ₩833,333 per month in interest. 월세 invests the remaining ₩150,000,000 and earns ₩370,125 per month after tax. Its monthly equivalent of the rent credit is ₩112,500, bringing its net monthly cost to ₩267,375. Keeping the 월세 deposit fixed and raising monthly rent to ₩1,328,458 brings the two options to break-even. The calculator rounds interest and the estimated credit to whole won before combining them.
 
 The 월세 deposit slider ends at the 전세 deposit and moves in ₩1,000,000 steps, with a shorter final step when needed. The monthly rent slider ends at twice the monthly interest on the 전세 deposit, rounded up to a ₩10,000 increment with a ₩10,000 minimum. When APY is zero or unavailable, the rent slider uses the 3.5% example APY to set its range. You can type an exact amount above either slider’s limit.
 
