@@ -4,67 +4,75 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#173e36">
-  <meta name="description" content="Compare the monthly cost of 전세 and 월세 using the deposits, monthly rent, and APY on your savings.">
-  <title>전세 vs. 월세 · Rent comparison</title>
-  <link rel="stylesheet" href="./styles.css?v=9">
-  <script type="module" src="./app.js?v=9"></script>
+  <meta name="description" content="Compare monthly Jeonse and Wolse costs using the deposits, monthly rent, and APY on your savings."
+        data-i18n="description" data-i18n-attribute="content">
+  <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
+  <link rel="stylesheet" href="./styles.css?v=10">
+  <script type="module" src="./app.js?v=10"></script>
 </head>
 <body>
   <main class="page">
     <header class="intro">
       <div class="title-line">
         <span class="app-mark" aria-hidden="true"></span>
-        <h1><span class="jeonse" lang="ko">전세</span> <span class="versus">vs.</span> <span class="wolse" lang="ko">월세</span></h1>
+        <h1><span class="jeonse" data-i18n="jeonse">Jeonse</span> <span class="versus" data-i18n="separator">vs.</span> <span class="wolse" data-i18n="wolse">Wolse</span></h1>
       </div>
-      <p>Compare rent with the interest your deposit could earn to find the lower monthly cost.</p>
+      <p data-i18n="intro">Compare rent with the interest your deposit could earn to find the lower monthly cost.</p>
     </header>
 
     <div class="calculator">
       <form id="lease-form" class="panel inputs" aria-labelledby="inputs-title" novalidate>
-        <h2 id="inputs-title">Lease inputs</h2>
-        <p class="intro-note">Drag the sliders or type the amounts from your lease.</p>
+        <h2 id="inputs-title" data-i18n="inputsTitle">Lease inputs</h2>
+        <p class="intro-note" data-i18n="inputHint">Drag the sliders or type the amounts from your lease.</p>
 
         <div class="deposit-fields">
           <div>
-            <label for="jeonse-deposit"><span lang="ko">전세</span> deposit <span class="sr-only">in won</span></label>
+            <label for="jeonse-deposit"><span data-i18n="jeonseDeposit">Jeonse deposit</span> <span class="sr-only" data-i18n="wonUnit">in won</span></label>
             <div class="field stepper-field">
               <span aria-hidden="true">₩</span>
               <input id="jeonse-deposit" name="deposit" type="text" inputmode="numeric" value="500,000,000"
                      autocomplete="off" spellcheck="false" aria-describedby="jeonse-deposit-error">
               <div class="stepper">
-                <button type="button" data-step="1" aria-controls="jeonse-deposit" aria-label="Increase 전세 deposit by 10,000,000 won">▴</button>
-                <button type="button" data-step="-1" aria-controls="jeonse-deposit" aria-label="Decrease 전세 deposit by 10,000,000 won">▾</button>
+                <button type="button" data-step="1" aria-controls="jeonse-deposit" aria-label="Increase Jeonse deposit by 10,000,000 won"
+                        data-i18n="increaseJeonseDeposit" data-i18n-attribute="aria-label">▴</button>
+                <button type="button" data-step="-1" aria-controls="jeonse-deposit" aria-label="Decrease Jeonse deposit by 10,000,000 won"
+                        data-i18n="decreaseJeonseDeposit" data-i18n-attribute="aria-label">▾</button>
               </div>
             </div>
             <p class="error" id="jeonse-deposit-error"></p>
           </div>
           <div>
-            <label for="annual-return">APY</label>
+            <label for="annual-return" data-i18n="apy">APY</label>
             <div class="field stepper-field">
               <input id="annual-return" name="annualReturn" type="number" min="0" step="0.1" inputmode="decimal" value="4.0"
                      autocomplete="off" spellcheck="false" aria-describedby="annual-return-error annual-return-unit">
               <span aria-hidden="true">%</span>
-              <span id="annual-return-unit" class="sr-only">Annual percentage yield on your savings, rounded to one decimal place.</span>
+              <span id="annual-return-unit" class="sr-only" data-i18n="apyHelp">Annual percentage yield on your savings, rounded to one decimal place.</span>
               <div class="stepper">
-                <button type="button" data-step="1" aria-controls="annual-return" aria-label="Increase APY by 0.1 percentage points">▴</button>
-                <button type="button" data-step="-1" aria-controls="annual-return" aria-label="Decrease APY by 0.1 percentage points">▾</button>
+                <button type="button" data-step="1" aria-controls="annual-return" aria-label="Increase APY by 0.1 percentage points"
+                        data-i18n="increaseApy" data-i18n-attribute="aria-label">▴</button>
+                <button type="button" data-step="-1" aria-controls="annual-return" aria-label="Decrease APY by 0.1 percentage points"
+                        data-i18n="decreaseApy" data-i18n-attribute="aria-label">▾</button>
               </div>
             </div>
             <p class="error" id="annual-return-error"></p>
           </div>
         </div>
 
-        <div class="split" role="group" aria-label="월세 deposit and rent">
+        <div class="split" role="group" aria-label="Wolse deposit and rent" data-i18n="wolseGroup" data-i18n-attribute="aria-label">
           <div class="amount-slider">
             <div class="slider-heading">
-              <label for="wolse-deposit-slider"><span lang="ko">월세</span> deposit</label>
+              <label for="wolse-deposit-slider" data-i18n="wolseDeposit">Wolse deposit</label>
               <div class="field slider-amount stepper-field">
                 <span aria-hidden="true">₩</span>
                 <input id="wolse-deposit" name="wolseDeposit" type="text" inputmode="numeric" value="150,000,000"
-                       autocomplete="off" spellcheck="false" aria-label="Exact 월세 deposit in won" aria-describedby="wolse-deposit-error">
+                       autocomplete="off" spellcheck="false" aria-label="Exact Wolse deposit in won" aria-describedby="wolse-deposit-error"
+                       data-i18n="exactWolseDeposit" data-i18n-attribute="aria-label">
                 <div class="stepper">
-                  <button type="button" data-step="1" aria-controls="wolse-deposit" aria-label="Increase 월세 deposit by 10,000,000 won">▴</button>
-                  <button type="button" data-step="-1" aria-controls="wolse-deposit" aria-label="Decrease 월세 deposit by 10,000,000 won">▾</button>
+                  <button type="button" data-step="1" aria-controls="wolse-deposit" aria-label="Increase Wolse deposit by 10,000,000 won"
+                          data-i18n="increaseWolseDeposit" data-i18n-attribute="aria-label">▴</button>
+                  <button type="button" data-step="-1" aria-controls="wolse-deposit" aria-label="Decrease Wolse deposit by 10,000,000 won"
+                          data-i18n="decreaseWolseDeposit" data-i18n-attribute="aria-label">▾</button>
                 </div>
               </div>
             </div>
@@ -74,11 +82,12 @@
           </div>
           <div class="amount-slider">
             <div class="slider-heading">
-              <label for="monthly-rent-slider">Monthly rent</label>
+              <label for="monthly-rent-slider" data-i18n="monthlyRent">Monthly rent</label>
               <div class="field slider-amount">
                 <span aria-hidden="true">₩</span>
                 <input id="monthly-rent" name="monthlyRent" type="text" inputmode="numeric" value="750,000"
-                       autocomplete="off" spellcheck="false" aria-label="Exact monthly rent in won" aria-describedby="monthly-rent-error">
+                       autocomplete="off" spellcheck="false" aria-label="Exact monthly rent in won" aria-describedby="monthly-rent-error"
+                       data-i18n="exactMonthlyRent" data-i18n-attribute="aria-label">
               </div>
             </div>
             <input id="monthly-rent-slider" type="range" min="0" max="3340000" step="10000" value="750000" aria-valuetext="₩750,000">
@@ -90,7 +99,7 @@
 
       <section class="panel comparison" aria-labelledby="comparison-title">
         <div class="summary">
-          <h2 id="comparison-title">Monthly comparison</h2>
+          <h2 id="comparison-title" data-i18n="comparisonTitle">Monthly comparison</h2>
           <p class="verdict" role="status" aria-live="polite" aria-atomic="true">
             <span id="verdict-label"></span>
             <span class="savings" id="savings">—</span>
@@ -98,17 +107,17 @@
           </p>
         </div>
         <div class="costs">
-          <h3>Effective monthly costs</h3>
+          <h3 data-i18n="effectiveCosts">Effective monthly costs</h3>
           <dl class="cost-list">
             <div class="cost-row">
-              <dt><span class="jeonse" lang="ko">전세</span> <span class="cost-description">Forgone interest</span></dt>
+              <dt><span class="jeonse" data-i18n="jeonse">Jeonse</span> <span class="cost-description" data-i18n="forgoneInterest">Forgone interest</span></dt>
               <dd>
                 <span id="jeonse-cost">—</span>
                 <span class="cost-track" aria-hidden="true"><span id="jeonse-bar"></span></span>
               </dd>
             </div>
             <div class="cost-row">
-              <dt><span class="wolse" lang="ko">월세</span> <span class="cost-description">Rent + forgone interest</span></dt>
+              <dt><span class="wolse" data-i18n="wolse">Wolse</span> <span class="cost-description" data-i18n="rentAndInterest">Rent + forgone interest</span></dt>
               <dd>
                 <span id="wolse-cost">—</span>
                 <span class="cost-track" aria-hidden="true"><span id="wolse-bar"></span></span>
@@ -117,18 +126,21 @@
           </dl>
         </div>
         <details class="method">
-          <summary>How are the costs calculated?</summary>
+          <summary data-i18n="methodTitle">How are the costs calculated?</summary>
           <div class="method-content">
-            <p>Both deposits are assumed to come from your savings and to be returned in full. Money held as a deposit costs you the interest it could have earned.</p>
-            <p><strong lang="ko">전세</strong> costs one month of forgone interest on its deposit. <strong lang="ko">월세</strong> costs one month of forgone interest on its own deposit plus the monthly rent you select.</p>
-            <p>The calculator spreads the interest implied by your annual percentage yield (APY) evenly over 12 months. The verdict compares the two monthly totals rounded to whole won.</p>
-            <p>The <span lang="ko">월세</span> deposit slider goes up to the <span lang="ko">전세</span> deposit. The rent slider goes up to twice the monthly interest on the <span lang="ko">전세</span> deposit, rounded up in ₩10,000 increments. It uses 4% to set the range when APY is zero or unavailable.</p>
-            <p>The indicator shifts toward blue when <span lang="ko">전세</span> is cheaper and toward orange when <span lang="ko">월세</span> is cheaper. At break-even, the two colors blend equally.</p>
+            <p data-i18n="methodDeposits">Both deposits are assumed to come from your savings and to be returned in full. Money held as a deposit costs you the interest it could have earned.</p>
+            <p data-i18n="methodCosts">Jeonse costs one month of forgone interest on its deposit. Wolse costs one month of forgone interest on its own deposit plus the monthly rent you select.</p>
+            <p data-i18n="methodInterest">The calculator spreads the interest implied by your annual percentage yield (APY) evenly over 12 months. The verdict compares the two monthly totals rounded to whole won.</p>
+            <p data-i18n="methodSliders">The Wolse deposit slider goes up to the Jeonse deposit. The rent slider goes up to twice the monthly interest on the Jeonse deposit, rounded up in ₩10,000 increments. It uses 4% to set the range when APY is zero or unavailable.</p>
+            <p data-i18n="methodColors">The indicator shifts toward blue when Jeonse is cheaper and toward orange when Wolse is cheaper. At break-even, the two colors blend equally.</p>
           </div>
         </details>
       </section>
     </div>
-    <noscript><p>Enable JavaScript to calculate and compare the monthly costs.</p></noscript>
+    <noscript>
+      <p lang="en">Enable JavaScript to calculate and compare the monthly costs.</p>
+      <p lang="ko">월 비용을 계산하고 비교하려면 자바스크립트를 활성화하세요.</p>
+    </noscript>
   </main>
 </body>
 </html>

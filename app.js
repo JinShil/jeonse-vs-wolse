@@ -1,4 +1,20 @@
 import { compareLeases, monthlyAmount, parseApy, parseDeposit, parseWon } from "./calculator.js?v=3";
+import { chooseLanguage, translations } from "./translations.js?v=1";
+
+const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
+const messages = translations[language];
+const locale = language === "ko" ? "ko-KR" : "en-US";
+document.documentElement.lang = language;
+
+for (const element of document.querySelectorAll("[data-i18n]")) {
+  const message = messages[element.dataset.i18n];
+  const attribute = element.dataset.i18nAttribute;
+  if (attribute) {
+    element.setAttribute(attribute, message);
+  } else {
+    element.textContent = message;
+  }
+}
 
 const form = document.getElementById("lease-form");
 const { deposit, annualReturn, wolseDeposit, monthlyRent } = form.elements;
@@ -11,8 +27,8 @@ const calculator = document.querySelector(".calculator");
 const palette = getComputedStyle(calculator);
 const jeonseColor = palette.getPropertyValue("--jeonse-rgb").split(",").map(Number);
 const wolseColor = palette.getPropertyValue("--wolse-rgb").split(",").map(Number);
-const won = new Intl.NumberFormat("en-US", { style: "currency", currency: "KRW" });
-const digits = new Intl.NumberFormat("en-US");
+const won = new Intl.NumberFormat(locale, { style: "currency", currency: "KRW" });
+const digits = new Intl.NumberFormat(locale);
 
 function setText(id, text) {
   const element = document.getElementById(id);
@@ -46,7 +62,7 @@ function showError(input, invalid, message) {
 function showVerdict(jeonseCost, wolseCost) {
   if (jeonseCost === null || wolseCost === null) {
     calculator.style.removeProperty("--indicator-color");
-    setText("verdict-label", "Check the highlighted inputs.");
+    setText("verdict-label", messages.invalidInputs);
     setText("savings", "—");
     setText("period", "");
     return;
@@ -63,15 +79,15 @@ function showVerdict(jeonseCost, wolseCost) {
   calculator.style.setProperty("--indicator-color", "rgb(" + channels.join(", ") + ")");
 
   if (difference === 0n) {
-    setText("verdict-label", "Both options cost the same.");
+    setText("verdict-label", messages.tie);
     setText("savings", formatWon(0n));
-    setText("period", "difference per month");
+    setText("period", messages.monthlyDifference);
     return;
   }
 
-  setText("verdict-label", difference > 0n ? "전세 saves" : "월세 saves");
+  setText("verdict-label", difference > 0n ? messages.jeonseSaves : messages.wolseSaves);
   setText("savings", formatWon(difference > 0n ? difference : -difference));
-  setText("period", "per month");
+  setText("period", messages.perMonth);
 }
 
 function showBars(jeonseCost, wolseCost) {
@@ -91,10 +107,10 @@ function updateComparison() {
   const savingsRate = parseApy(annualReturn.value);
   const wolseAmount = parseWon(wolseDeposit.value);
   const rent = parseWon(monthlyRent.value);
-  showError(deposit, amount === null, "Enter a deposit of at least ₩1 in whole won.");
-  showError(annualReturn, savingsRate === null, "Enter a percentage of zero or more.");
-  showError(wolseDeposit, wolseAmount === null, "Enter a deposit of ₩0 or more in whole won.");
-  showError(monthlyRent, rent === null, "Enter monthly rent of ₩0 or more in whole won.");
+  showError(deposit, amount === null, messages.jeonseDepositError);
+  showError(annualReturn, savingsRate === null, messages.apyError);
+  showError(wolseDeposit, wolseAmount === null, messages.wolseDepositError);
+  showError(monthlyRent, rent === null, messages.rentError);
   depositDown.setAttribute("aria-disabled", String(amount === null || amount <= depositStep));
   wolseDepositDown.setAttribute("aria-disabled", String(wolseAmount === null || wolseAmount < depositStep));
   syncWolseDeposit(wolseAmount, amount);
@@ -144,7 +160,7 @@ function bindAmountSlider(input) {
     slider.value = String(position);
     const progress = maxPosition === 0n ? 0 : Number(10000n * position / maxPosition) / 100;
     slider.style.setProperty("--progress", progress + "%");
-    slider.setAttribute("aria-valuetext", limit === null ? "Enter a 전세 deposit to set the range" : formatWon(nearest));
+    slider.setAttribute("aria-valuetext", limit === null ? messages.sliderDepositRequired : formatWon(nearest));
     setText(input.id + "-maximum", formatWon(limit));
   };
 }
