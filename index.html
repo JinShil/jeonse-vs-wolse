@@ -8,8 +8,8 @@
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=18">
-  <script type="module" src="./app.js?v=20"></script>
+  <link rel="stylesheet" href="./styles.css?v=19">
+  <script type="module" src="./app.js?v=21"></script>
 </head>
 <body>
   <main class="page">
@@ -139,27 +139,27 @@
           </div>
         </section>
 
-        <section class="panel" aria-labelledby="loan-title">
-          <h2 id="loan-title" data-i18n="loanTitle">Deposit loan</h2>
-          <p class="loan-note" id="loan-note" data-i18n="loanNote">Each option uses your available cash first and borrows the rest.</p>
-          <div class="loan-fields">
+        <section class="panel" aria-labelledby="financing-title">
+          <h2 id="financing-title" data-i18n="financingTitle">Deposit financing</h2>
+          <p class="financing-note" id="financing-note" data-i18n="financingNote">Leftover cash earns the APY. The loan covers any shortfall.</p>
+          <div class="financing-fields">
             <div>
-              <label for="cash-available"><span data-i18n="cashAvailable">Cash for deposit</span> <span class="sr-only" data-i18n="wonUnit">in won</span></label>
+              <label for="cash-available"><span data-i18n="cashAvailable">Available cash</span> <span class="sr-only" data-i18n="wonUnit">in won</span></label>
               <div class="field stepper-field">
                 <span aria-hidden="true">₩</span>
                 <input id="cash-available" name="cashAvailable" type="text" inputmode="numeric" value="300,000,000"
-                       autocomplete="off" spellcheck="false" aria-describedby="cash-available-error loan-note">
+                       autocomplete="off" spellcheck="false" aria-describedby="cash-available-error financing-note">
                 <div class="stepper">
-                  <button type="button" data-step="1" aria-controls="cash-available" aria-label="Increase cash for deposit by 10,000,000 won"
+                  <button type="button" data-step="1" aria-controls="cash-available" aria-label="Increase available cash by 10,000,000 won"
                           data-i18n="increaseCashAvailable" data-i18n-attribute="aria-label">▴</button>
-                  <button type="button" data-step="-1" aria-controls="cash-available" aria-label="Decrease cash for deposit by 10,000,000 won"
+                  <button type="button" data-step="-1" aria-controls="cash-available" aria-label="Decrease available cash by 10,000,000 won"
                           data-i18n="decreaseCashAvailable" data-i18n-attribute="aria-label">▾</button>
                 </div>
               </div>
               <p class="error" id="cash-available-error"></p>
             </div>
             <div>
-              <label for="loan-rate" data-i18n="loanRate">Annual rate</label>
+              <label for="loan-rate" data-i18n="loanRate">Annual loan rate</label>
               <div class="field stepper-field">
                 <input id="loan-rate" name="loanRate" type="number" min="0" step="any" inputmode="decimal" value="5"
                        autocomplete="off" spellcheck="false" aria-describedby="loan-rate-error loan-rate-unit">
@@ -175,20 +175,37 @@
               <p class="error" id="loan-rate-error"></p>
             </div>
           </div>
-          <div class="loan-interest-fields">
-            <div class="return-field">
-              <label for="jeonse-loan-interest" data-i18n="jeonseLoanInterest">Jeonse monthly interest</label>
-              <output id="jeonse-loan-interest" class="field" for="jeonse-deposit cash-available loan-rate"
-                      aria-describedby="jeonse-loan-principal">—</output>
-            </div>
-            <div class="return-field">
-              <label for="wolse-loan-interest" data-i18n="wolseLoanInterest">Wolse monthly interest</label>
-              <output id="wolse-loan-interest" class="field" for="wolse-deposit cash-available loan-rate"
-                      aria-describedby="wolse-loan-principal">—</output>
-            </div>
-            <p class="loan-principal" id="jeonse-loan-principal"></p>
-            <p class="loan-principal" id="wolse-loan-principal"></p>
-          </div>
+          <table class="financing-table" aria-labelledby="financing-title">
+            <thead>
+              <tr>
+                <td></td>
+                <th scope="col" class="jeonse" data-i18n="jeonse">Jeonse</th>
+                <th scope="col" class="wolse" data-i18n="wolse">Wolse</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row" data-i18n="loanNeeded">Loan needed</th>
+                <td><output id="jeonse-loan-principal" for="jeonse-deposit cash-available" aria-live="off">—</output></td>
+                <td><output id="wolse-loan-principal" for="wolse-deposit cash-available" aria-live="off">—</output></td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="monthlyLoanInterest">Monthly loan interest</th>
+                <td><output id="jeonse-loan-interest" for="jeonse-deposit cash-available loan-rate" aria-live="off">—</output></td>
+                <td><output id="wolse-loan-interest" for="wolse-deposit cash-available loan-rate" aria-live="off">—</output></td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="investableCash">Cash left to invest</th>
+                <td><output id="jeonse-investable-cash" for="jeonse-deposit cash-available" aria-live="off">—</output></td>
+                <td><output id="wolse-investable-cash" for="wolse-deposit cash-available" aria-live="off">—</output></td>
+              </tr>
+              <tr>
+                <th scope="row" data-i18n="monthlyInvestmentInterest">Monthly interest earned</th>
+                <td><output id="jeonse-investment-interest" for="jeonse-deposit cash-available annual-return" aria-live="off">—</output></td>
+                <td><output id="wolse-investment-interest" for="wolse-deposit cash-available annual-return" aria-live="off">—</output></td>
+              </tr>
+            </tbody>
+          </table>
         </section>
       </form>
 
@@ -202,17 +219,17 @@
           </p>
         </div>
         <div class="costs">
-          <h3 data-i18n="effectiveCosts">Effective monthly costs</h3>
+          <h3 data-i18n="netMonthlyCosts">Net monthly costs</h3>
           <dl class="cost-list">
             <div class="cost-row">
-              <dt><span class="jeonse" data-i18n="jeonse">Jeonse</span> <span id="jeonse-cost-description" class="cost-description" data-i18n="forgoneInterest">Forgone interest</span></dt>
+              <dt><span class="jeonse" data-i18n="jeonse">Jeonse</span> <span class="cost-description" data-i18n="jeonseNetCost">Loan interest − investment interest</span></dt>
               <dd>
                 <span id="jeonse-cost">—</span>
                 <span class="cost-track" aria-hidden="true"><span id="jeonse-bar"></span></span>
               </dd>
             </div>
             <div class="cost-row">
-              <dt><span class="wolse" data-i18n="wolse">Wolse</span> <span id="wolse-cost-description" class="cost-description" data-i18n="rentAndInterest">Rent + forgone interest</span></dt>
+              <dt><span class="wolse" data-i18n="wolse">Wolse</span> <span class="cost-description" data-i18n="wolseNetCost">Rent + loan interest − investment interest</span></dt>
               <dd>
                 <span id="wolse-cost">—</span>
                 <span class="cost-track" aria-hidden="true"><span id="wolse-bar"></span></span>
@@ -224,8 +241,8 @@
           <summary data-i18n="methodTitle">How are the costs calculated?</summary>
           <div class="method-content">
             <p data-i18n="methodDeposits">Both deposits are assumed to be returned in full. The monthly return in the Jeonse row shows what its full deposit could earn in savings.</p>
-            <p data-i18n="methodCosts">Both options include the interest your cash contribution could have earned plus any loan interest. Wolse also includes the monthly rent you select.</p>
-            <p data-i18n="methodInterest">The calculator divides the savings APY and annual loan rate by 12 to estimate monthly interest. It assumes an interest-only loan with a constant balance and rounds each monthly cost to whole won.</p>
+            <p data-i18n="methodCosts">Net monthly cost is rent plus loan interest, minus the interest earned on cash left after the deposit. A negative cost means the investment interest exceeds the monthly payments.</p>
+            <p data-i18n="methodInterest">The calculator divides the savings APY and annual loan rate by 12 to estimate monthly interest. It assumes an interest-only loan with a constant balance and rounds interest to whole won.</p>
             <p>
               <span data-i18n="methodBrokerage">One-time brokerage fees use Korea’s residential lease limits and are shown before VAT. Local ordinances set the applicable limits. Clear a rate to restore its default.</span>
               <a href="https://www.myhome.go.kr/hws/portal/cont/selectHouseBrokerageFeeView.do" data-i18n="brokerageSource">Official brokerage schedule</a>

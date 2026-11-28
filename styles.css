@@ -72,7 +72,7 @@ h3 { font-size: 1.06rem; }
   color: var(--muted);
   line-height: 1.55;
 }
-.deposit-fields, .loan-fields {
+.deposit-fields, .financing-fields {
   display: flex;
   flex-wrap: wrap;
   gap: .75rem;
@@ -80,23 +80,36 @@ h3 { font-size: 1.06rem; }
 .deposit-fields > div { flex: 1 0 min(100%, 7.25rem); min-width: 0; }
 .deposit-fields > :first-child { flex-basis: min(100%, 11.5rem); }
 .deposit-fields > .return-field { flex-basis: min(100%, 7.75rem); }
-.loan-note { margin-top: .25rem; color: var(--muted); font-size: .9rem; }
-.loan-fields { margin-top: .75rem; }
-.loan-fields > div { flex: 1; min-width: min(100%, 7.25rem); }
-.loan-fields > :first-child { min-width: min(100%, 11.5rem); }
-.loan-interest-fields, .brokerage-fields {
+.financing-note { margin-top: .25rem; color: var(--muted); font-size: .9rem; }
+.financing-fields { margin-top: .75rem; }
+.financing-fields > div { flex: 1; min-width: min(100%, 7.25rem); }
+.financing-fields > :first-child { min-width: min(100%, 11.5rem); }
+.brokerage-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: .75rem;
   margin-top: .75rem;
 }
-.loan-interest-fields { row-gap: .35rem; }
-.loan-interest-fields > div { display: flex; flex-direction: column; }
-.loan-interest-fields label { flex: 1; }
-.brokerage-limit, .loan-principal { color: var(--muted); font-size: .85rem; line-height: 1.4; }
-.brokerage-limit { margin-top: .35rem; }
+.brokerage-limit { margin-top: .35rem; color: var(--muted); font-size: .85rem; line-height: 1.4; }
 .brokerage-limit:empty { display: none; }
-.loan-principal { overflow-wrap: anywhere; }
+.financing-table {
+  width: 100%;
+  margin-top: .9rem;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: .9rem;
+}
+.financing-table :is(th, td) {
+  padding: .55rem .25rem;
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.financing-table tr > :first-child { width: 36%; padding-inline-start: 0; text-align: left; }
+.financing-table tr > :last-child { padding-inline-end: 0; }
+.financing-table tbody th { color: var(--muted); font-size: .85rem; font-weight: 550; }
+.financing-table tbody td { color: var(--forest); font-weight: 650; font-variant-numeric: tabular-nums; }
+.financing-table tbody tr:last-child > * { padding-bottom: 0; border-bottom: 0; }
 label { display: block; font-size: .94rem; font-weight: 620; }
 .field {
   display: flex;
@@ -261,6 +274,14 @@ input[type="range"]::-moz-range-thumb {
   background: #e6ece7;
 }
 .cost-track > span { display: block; width: 0; height: 100%; border-radius: inherit; }
+.cost-track::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--cost-zero, 0%);
+  width: 1px;
+  background: #9aada3;
+}
 #jeonse-bar { background: var(--jeonse-color); }
 #wolse-bar { background: var(--wolse-color); }
 .method { padding-top: 0; padding-bottom: 0; }
@@ -311,6 +332,12 @@ input[type="range"]::-moz-range-thumb {
 @media (max-width: 27rem) {
   .app-mark { width: 2.4rem; height: 2.4rem; }
   h1:lang(en) { font-size: 2rem; }
+}
+@media (max-width: 23rem) {
+  .financing-table { font-size: .8rem; }
+  .financing-table :is(th, td) { padding-inline: .125rem; }
+  .financing-table tr > :first-child { width: 28%; }
+  .financing-table tbody th { font-size: inherit; }
 }
 @media (forced-colors: active) {
   input[type="range"] { appearance: auto; }

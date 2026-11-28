@@ -1,7 +1,7 @@
 import {
-  brokerageFee, compareLeases, loanPrincipal, monthlyAmount, parseApy, parseDeposit, parseRate, parseWon,
-} from "./calculator.js?v=7";
-import { chooseLanguage, translations } from "./translations.js?v=11";
+  brokerageFee, compareLeases, monthlyAmount, parseApy, parseDeposit, parseRate, parseWon,
+} from "./calculator.js?v=8";
+import { chooseLanguage, translations } from "./translations.js?v=12";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
@@ -119,14 +119,21 @@ function showVerdict(jeonseCost, wolseCost) {
 }
 
 function showBars(jeonseCost, wolseCost) {
-  // The longer bar sets the scale for both options.
-  let maximum = 0n;
-  if (jeonseCost !== null && wolseCost !== null) {
-    maximum = jeonseCost > wolseCost ? jeonseCost : wolseCost;
-  }
-  for (const [id, cost] of [["jeonse-bar", jeonseCost], ["wolse-bar", wolseCost]]) {
-    const percentage = maximum === 0n ? 0 : Number(cost * 10000n / maximum) / 100;
-    document.getElementById(id).style.width = percentage + "%";
+  const [jeonse, wolse] = jeonseCost === null || wolseCost === null ? [0n, 0n] : [jeonseCost, wolseCost];
+  const lowerCost = jeonse < wolse ? jeonse : wolse;
+  const higherCost = jeonse > wolse ? jeonse : wolse;
+  const minimum = lowerCost < 0n ? lowerCost : 0n;
+  const maximum = higherCost > 0n ? higherCost : 0n;
+  const span = maximum - minimum;
+  const percent = value => span === 0n ? "0%" : `${Number(value * 10_000n / span) / 100}%`;
+
+  calculator.style.setProperty("--cost-zero", percent(-minimum));
+  for (const [id, cost] of [["jeonse-bar", jeonse], ["wolse-bar", wolse]]) {
+    const start = cost < 0n ? cost : 0n;
+    const end = cost > 0n ? cost : 0n;
+    const bar = document.getElementById(id);
+    bar.style.marginInlineStart = percent(start - minimum);
+    bar.style.width = percent(end - start);
   }
 }
 
@@ -137,14 +144,12 @@ function updateComparison() {
   const borrowingRate = parseRate(loanRate.value);
   const wolseAmount = parseWon(wolseDeposit.value);
   const rent = parseWon(monthlyRent.value);
-  const jeonseBorrowed = loanPrincipal(amount, availableCash);
-  const wolseBorrowed = loanPrincipal(wolseAmount, availableCash);
-  const jeonseFinanced = jeonseBorrowed !== null && jeonseBorrowed > 0n;
-  const wolseFinanced = wolseBorrowed !== null && wolseBorrowed > 0n;
+  const result = compareLeases(amount, savingsRate, wolseAmount, rent, { cashAvailable: availableCash, rate: borrowingRate });
+  const loanRequired = (result.jeonse.loanNeeded ?? 0n) > 0n || (result.wolse.loanNeeded ?? 0n) > 0n;
   showError(deposit, amount === null, messages.jeonseDepositError);
   showError(annualReturn, savingsRate === null, messages.apyError);
   showError(cashAvailable, availableCash === null, messages.cashAvailableError);
-  showError(loanRate, (jeonseFinanced || wolseFinanced) && borrowingRate === null, messages.loanRateError);
+  showError(loanRate, loanRequired && borrowingRate === null, messages.loanRateError);
   showError(wolseDeposit, wolseAmount === null, messages.wolseDepositError);
   showError(monthlyRent, rent === null, messages.rentError);
   depositDown.setAttribute("aria-disabled", String(amount === null || amount <= depositStep));
@@ -156,15 +161,13 @@ function updateComparison() {
   showBrokerageFee(jeonseBrokerageRate, "jeonse-brokerage-fee", amount);
   showBrokerageFee(wolseBrokerageRate, "wolse-brokerage-fee", wolseAmount, rent);
 
-  const result = compareLeases(amount, savingsRate, wolseAmount, rent, { cashAvailable: availableCash, rate: borrowingRate });
   setText("jeonse-monthly-return", formatWon(monthlyAmount(amount, savingsRate)));
-  for (const [lease, principal] of [["jeonse", jeonseBorrowed], ["wolse", wolseBorrowed]]) {
-    const interest = principal === 0n ? 0n : monthlyAmount(principal, borrowingRate);
-    setText(`${lease}-loan-principal`, messages.loanPrincipal.replace("{amount}", formatWon(principal)));
-    setText(`${lease}-loan-interest`, formatWon(interest));
+  for (const [lease, financing] of [["jeonse", result.jeonse], ["wolse", result.wolse]]) {
+    setText(`${lease}-loan-principal`, formatWon(financing.loanNeeded));
+    setText(`${lease}-loan-interest`, formatWon(financing.loanInterest));
+    setText(`${lease}-investable-cash`, formatWon(financing.investableCash));
+    setText(`${lease}-investment-interest`, formatWon(financing.investmentInterest));
   }
-  setText("jeonse-cost-description", jeonseFinanced ? messages.financedDepositCost : messages.forgoneInterest);
-  setText("wolse-cost-description", wolseFinanced ? messages.financedRentCost : messages.rentAndInterest);
   setText("jeonse-cost", formatWon(result.jeonseCost));
   setText("wolse-cost", formatWon(result.wolseCost));
   showBars(result.jeonseCost, result.wolseCost);

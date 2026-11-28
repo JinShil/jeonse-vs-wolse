@@ -1,20 +1,22 @@
 # 전세 vs. 월세
 
-A browser calculator for comparing the effective monthly costs of two Korean rental arrangements. Enter the 전세 (jeonse) deposit and the annual percentage yield (APY) on your savings. Set the 월세 (wolse) deposit and monthly rent independently using the two sliders, or type the exact amounts from an offer. [Open the calculator](https://jinshil.github.io/jeonse-vs-wolse/)
+A browser calculator for comparing the net monthly costs of two Korean rental arrangements. Enter the 전세 (jeonse) deposit and the annual percentage yield (APY) on your savings. Set the 월세 (wolse) deposit and monthly rent independently using the two sliders, or type the exact amounts from an offer. [Open the calculator](https://jinshil.github.io/jeonse-vs-wolse/)
 
 ## How the comparison works
 
-The calculator assumes that you receive both deposits back in full. Enter the cash you can put toward either deposit and the annual loan rate. Each option uses your cash up to its deposit amount and funds any shortfall with an interest-only loan. The loan section shows the amount borrowed and monthly interest for each option. The example starts with a ₩500,000,000 전세 deposit, a 3.5% APY, ₩300,000,000 in available cash, a 5% annual loan rate, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent.
+The calculator assumes that you receive both deposits back in full. Each option uses the same available cash, borrows any shortfall with an interest-only loan, and invests any cash left after the deposit at the savings APY. The financing section shows the loan needed, cash left to invest, and the monthly interest paid and earned for both options. The example starts with a ₩500,000,000 전세 deposit, a 3.5% APY, ₩300,000,000 in available cash, a 5% annual loan rate, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent.
 
 The calculator saves your inputs in your browser. If you saved a loan amount in an earlier version, the calculator subtracts that amount from your larger deposit to infer your available cash, with a minimum of ₩0.
 
-| Monthly amount | Calculation using annual rates as percentages |
+| Amount | Calculation using annual rates as percentages |
 | --- | --- |
-| Loan interest for each option | Amount borrowed for that deposit × annual loan rate ÷ 1,200 |
-| 전세 cost | Cash portion of 전세 deposit × APY ÷ 1,200 + 전세 loan interest |
-| 월세 cost | Cash portion of 월세 deposit × APY ÷ 1,200 + 월세 loan interest + selected monthly rent |
+| Loan needed | Deposit minus available cash, with a minimum of ₩0 |
+| Cash left to invest | Available cash minus deposit, with a minimum of ₩0 |
+| Monthly loan interest | Loan needed × annual loan rate ÷ 1,200 |
+| Monthly investment interest | Cash left to invest × savings APY ÷ 1,200 |
+| Net monthly cost | Monthly rent + monthly loan interest − monthly investment interest |
 
-In the example, 전세 borrows ₩200,000,000 and costs ₩1,708,333 per month. 월세 uses ₩150,000,000 in cash and costs ₩1,187,500 per month. Keeping the 월세 deposit fixed and raising monthly rent to ₩1,270,833 brings the two options to break-even. Below that rent, 월세 is cheaper. The verdict compares totals rounded to whole won.
+In the example, 전세 borrows ₩200,000,000 and pays ₩833,333 per month in interest. 월세 invests the remaining ₩150,000,000 and earns ₩437,500 per month, bringing its net monthly cost to ₩312,500. Keeping the 월세 deposit fixed and raising monthly rent to ₩1,270,833 brings the two options to break-even. Below that rent, 월세 is cheaper. The calculator rounds interest to whole won before subtracting earnings from costs.
 
 The 월세 deposit slider ends at the 전세 deposit and moves in ₩1,000,000 steps, with a shorter final step when needed. The monthly rent slider ends at twice the monthly interest on the 전세 deposit, rounded up to a ₩10,000 increment with a ₩10,000 minimum. When APY is zero or unavailable, the rent slider uses the 3.5% example APY to set its range. You can type an exact amount above either slider’s limit.
 

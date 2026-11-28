@@ -30,6 +30,7 @@ export function parseApy(text) {
 }
 
 export function monthlyAmount(principal, rate) {
+  if (principal === 0n) return 0n;
   if (principal === null || rate === null) return null;
   return roundRatio(principal * rate.units, 1200n * rate.scale);
 }
@@ -40,26 +41,26 @@ export function loanPrincipal(deposit, cashAvailable) {
   return deposit > cashAvailable ? deposit - cashAvailable : 0n;
 }
 
-function monthlyDepositCost(deposit, savingsRate, { cashAvailable = deposit, rate = null }) {
-  const principal = loanPrincipal(deposit, cashAvailable);
-  if (principal === 0n) return monthlyAmount(deposit, savingsRate);
-  if (principal === null || rate === null) return null;
+function depositFinancing(deposit, savingsRate, { cashAvailable = null, rate = null }) {
+  const loanNeeded = loanPrincipal(deposit, cashAvailable);
+  let investableCash = null;
+  if (deposit !== null && cashAvailable !== null && cashAvailable >= 0n) {
+    investableCash = cashAvailable > deposit ? cashAvailable - deposit : 0n;
+  }
+  const loanInterest = monthlyAmount(loanNeeded, rate);
+  const investmentInterest = monthlyAmount(investableCash, savingsRate);
+  return { loanNeeded, investableCash, loanInterest, investmentInterest };
+}
 
-  const cash = deposit - principal;
-  if (cash === 0n) return monthlyAmount(principal, rate);
-  if (savingsRate === null) return null;
-
-  // Put the two interest amounts over a common denominator and round their sum once.
-  const cashInterest = cash * savingsRate.units * rate.scale;
-  const loanInterest = principal * rate.units * savingsRate.scale;
-  return roundRatio(cashInterest + loanInterest, 1200n * savingsRate.scale * rate.scale);
+function monthlyNetCost({ loanInterest, investmentInterest }, rent = 0n) {
+  if (loanInterest === null || investmentInterest === null || rent === null) return null;
+  return rent + loanInterest - investmentInterest;
 }
 
 export function compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing = {}) {
-  const jeonseCost = monthlyDepositCost(jeonseDeposit, annualReturn, financing);
-  const wolseDepositCost = monthlyDepositCost(wolseDeposit, annualReturn, financing);
-  const wolseCost = wolseDepositCost === null || monthlyRent === null ? null : wolseDepositCost + monthlyRent;
-  return { jeonseCost, wolseCost };
+  const jeonse = depositFinancing(jeonseDeposit, annualReturn, financing);
+  const wolse = depositFinancing(wolseDeposit, annualReturn, financing);
+  return { jeonseCost: monthlyNetCost(jeonse), wolseCost: monthlyNetCost(wolse, monthlyRent), jeonse, wolse };
 }
 
 // Residential lease limits from Article 20 and Appendix 1 of the Korean brokerage regulations.
