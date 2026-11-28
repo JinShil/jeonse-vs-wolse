@@ -8,8 +8,8 @@
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=19">
-  <script type="module" src="./app.js?v=21"></script>
+  <link rel="stylesheet" href="./styles.css?v=20">
+  <script type="module" src="./app.js?v=22"></script>
 </head>
 <body>
   <main class="page">
@@ -40,22 +40,6 @@
               </div>
               <p class="error" id="jeonse-deposit-error"></p>
             </div>
-            <div>
-              <label for="annual-return" data-i18n="apy">APY</label>
-              <div class="field stepper-field">
-                <input id="annual-return" name="annualReturn" type="number" min="0" step="0.1" inputmode="decimal" value="3.5"
-                       autocomplete="off" spellcheck="false" aria-describedby="annual-return-error annual-return-unit">
-                <span aria-hidden="true">%</span>
-                <span id="annual-return-unit" class="sr-only" data-i18n="apyHelp">Annual percentage yield on your savings, rounded to one decimal place.</span>
-                <div class="stepper">
-                  <button type="button" data-step="1" aria-controls="annual-return" aria-label="Increase APY by 0.1 percentage points"
-                          data-i18n="increaseApy" data-i18n-attribute="aria-label">▴</button>
-                  <button type="button" data-step="-1" aria-controls="annual-return" aria-label="Decrease APY by 0.1 percentage points"
-                          data-i18n="decreaseApy" data-i18n-attribute="aria-label">▾</button>
-                </div>
-              </div>
-              <p class="error" id="annual-return-error"></p>
-            </div>
             <div class="return-field">
               <label for="jeonse-monthly-return" data-i18n="monthlyReturn">Monthly return</label>
               <output id="jeonse-monthly-return" class="field" for="jeonse-deposit annual-return">—</output>
@@ -77,6 +61,24 @@
               <output id="jeonse-brokerage-fee" class="field" for="jeonse-deposit jeonse-brokerage-rate">—</output>
             </div>
           </div>
+          <dl class="lease-financing">
+            <div>
+              <dt><label for="jeonse-loan-principal" data-i18n="loanNeeded">Loan needed</label></dt>
+              <dd><output id="jeonse-loan-principal" for="jeonse-deposit cash-available" aria-live="off">—</output></dd>
+            </div>
+            <div>
+              <dt><label for="jeonse-loan-interest" data-i18n="monthlyLoanInterest">Monthly loan interest</label></dt>
+              <dd><output id="jeonse-loan-interest" for="jeonse-deposit cash-available loan-rate" aria-live="off">—</output></dd>
+            </div>
+            <div>
+              <dt><label for="jeonse-investable-cash" data-i18n="investableCash">Cash left to invest</label></dt>
+              <dd><output id="jeonse-investable-cash" for="jeonse-deposit cash-available" aria-live="off">—</output></dd>
+            </div>
+            <div>
+              <dt><label for="jeonse-investment-interest" data-i18n="monthlyInvestmentInterest">Monthly interest earned</label></dt>
+              <dd><output id="jeonse-investment-interest" for="jeonse-deposit cash-available annual-return" aria-live="off">—</output></dd>
+            </div>
+          </dl>
         </section>
 
         <section class="panel" aria-labelledby="wolse-title">
@@ -137,12 +139,30 @@
               <output id="wolse-brokerage-fee" class="field" for="wolse-deposit monthly-rent wolse-brokerage-rate">—</output>
             </div>
           </div>
+          <dl class="lease-financing">
+            <div>
+              <dt><label for="wolse-loan-principal" data-i18n="loanNeeded">Loan needed</label></dt>
+              <dd><output id="wolse-loan-principal" for="wolse-deposit cash-available" aria-live="off">—</output></dd>
+            </div>
+            <div>
+              <dt><label for="wolse-loan-interest" data-i18n="monthlyLoanInterest">Monthly loan interest</label></dt>
+              <dd><output id="wolse-loan-interest" for="wolse-deposit cash-available loan-rate" aria-live="off">—</output></dd>
+            </div>
+            <div>
+              <dt><label for="wolse-investable-cash" data-i18n="investableCash">Cash left to invest</label></dt>
+              <dd><output id="wolse-investable-cash" for="wolse-deposit cash-available" aria-live="off">—</output></dd>
+            </div>
+            <div>
+              <dt><label for="wolse-investment-interest" data-i18n="monthlyInvestmentInterest">Monthly interest earned</label></dt>
+              <dd><output id="wolse-investment-interest" for="wolse-deposit cash-available annual-return" aria-live="off">—</output></dd>
+            </div>
+          </dl>
         </section>
 
-        <section class="panel" aria-labelledby="financing-title">
-          <h2 id="financing-title" data-i18n="financingTitle">Deposit financing</h2>
+        <section class="panel" aria-labelledby="financial-system-title">
+          <h2 id="financial-system-title" data-i18n="financialSystemTitle">Financial system</h2>
           <p class="financing-note" id="financing-note" data-i18n="financingNote">Leftover cash earns the APY. The loan covers any shortfall.</p>
-          <div class="financing-fields">
+          <div class="financial-fields">
             <div>
               <label for="cash-available"><span data-i18n="cashAvailable">Available cash</span> <span class="sr-only" data-i18n="wonUnit">in won</span></label>
               <div class="field stepper-field">
@@ -158,54 +178,41 @@
               </div>
               <p class="error" id="cash-available-error"></p>
             </div>
-            <div>
-              <label for="loan-rate" data-i18n="loanRate">Annual loan rate</label>
-              <div class="field stepper-field">
-                <input id="loan-rate" name="loanRate" type="number" min="0" step="any" inputmode="decimal" value="5"
-                       autocomplete="off" spellcheck="false" aria-describedby="loan-rate-error loan-rate-unit">
-                <span aria-hidden="true">%</span>
-                <span id="loan-rate-unit" class="sr-only" data-i18n="loanRateHelp">Annual loan interest rate as a percentage.</span>
-                <div class="stepper">
-                  <button type="button" data-step="1" aria-controls="loan-rate" aria-label="Increase loan rate by 0.1 percentage points"
-                          data-i18n="increaseLoanRate" data-i18n-attribute="aria-label">▴</button>
-                  <button type="button" data-step="-1" aria-controls="loan-rate" aria-label="Decrease loan rate by 0.1 percentage points"
-                          data-i18n="decreaseLoanRate" data-i18n-attribute="aria-label">▾</button>
+            <div class="financial-rates">
+              <div>
+                <label for="loan-rate" data-i18n="loanRate">Annual loan rate</label>
+                <div class="field stepper-field">
+                  <input id="loan-rate" name="loanRate" type="number" min="0" step="any" inputmode="decimal" value="5"
+                         autocomplete="off" spellcheck="false" aria-describedby="loan-rate-error loan-rate-unit">
+                  <span aria-hidden="true">%</span>
+                  <span id="loan-rate-unit" class="sr-only" data-i18n="loanRateHelp">Annual loan interest rate as a percentage.</span>
+                  <div class="stepper">
+                    <button type="button" data-step="1" aria-controls="loan-rate" aria-label="Increase loan rate by 0.1 percentage points"
+                            data-i18n="increaseLoanRate" data-i18n-attribute="aria-label">▴</button>
+                    <button type="button" data-step="-1" aria-controls="loan-rate" aria-label="Decrease loan rate by 0.1 percentage points"
+                            data-i18n="decreaseLoanRate" data-i18n-attribute="aria-label">▾</button>
+                  </div>
                 </div>
+                <p class="error" id="loan-rate-error"></p>
               </div>
-              <p class="error" id="loan-rate-error"></p>
+              <div>
+                <label for="annual-return" data-i18n="apy">Savings APY</label>
+                <div class="field stepper-field">
+                  <input id="annual-return" name="annualReturn" type="number" min="0" step="0.1" inputmode="decimal" value="3.5"
+                         autocomplete="off" spellcheck="false" aria-describedby="annual-return-error annual-return-unit">
+                  <span aria-hidden="true">%</span>
+                  <span id="annual-return-unit" class="sr-only" data-i18n="apyHelp">Annual percentage yield on your savings, rounded to one decimal place.</span>
+                  <div class="stepper">
+                    <button type="button" data-step="1" aria-controls="annual-return" aria-label="Increase APY by 0.1 percentage points"
+                            data-i18n="increaseApy" data-i18n-attribute="aria-label">▴</button>
+                    <button type="button" data-step="-1" aria-controls="annual-return" aria-label="Decrease APY by 0.1 percentage points"
+                            data-i18n="decreaseApy" data-i18n-attribute="aria-label">▾</button>
+                  </div>
+                </div>
+                <p class="error" id="annual-return-error"></p>
+              </div>
             </div>
           </div>
-          <table class="financing-table" aria-labelledby="financing-title">
-            <thead>
-              <tr>
-                <td></td>
-                <th scope="col" class="jeonse" data-i18n="jeonse">Jeonse</th>
-                <th scope="col" class="wolse" data-i18n="wolse">Wolse</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <th scope="row" data-i18n="loanNeeded">Loan needed</th>
-                <td><output id="jeonse-loan-principal" for="jeonse-deposit cash-available" aria-live="off">—</output></td>
-                <td><output id="wolse-loan-principal" for="wolse-deposit cash-available" aria-live="off">—</output></td>
-              </tr>
-              <tr>
-                <th scope="row" data-i18n="monthlyLoanInterest">Monthly loan interest</th>
-                <td><output id="jeonse-loan-interest" for="jeonse-deposit cash-available loan-rate" aria-live="off">—</output></td>
-                <td><output id="wolse-loan-interest" for="wolse-deposit cash-available loan-rate" aria-live="off">—</output></td>
-              </tr>
-              <tr>
-                <th scope="row" data-i18n="investableCash">Cash left to invest</th>
-                <td><output id="jeonse-investable-cash" for="jeonse-deposit cash-available" aria-live="off">—</output></td>
-                <td><output id="wolse-investable-cash" for="wolse-deposit cash-available" aria-live="off">—</output></td>
-              </tr>
-              <tr>
-                <th scope="row" data-i18n="monthlyInvestmentInterest">Monthly interest earned</th>
-                <td><output id="jeonse-investment-interest" for="jeonse-deposit cash-available annual-return" aria-live="off">—</output></td>
-                <td><output id="wolse-investment-interest" for="wolse-deposit cash-available annual-return" aria-live="off">—</output></td>
-              </tr>
-            </tbody>
-          </table>
         </section>
       </form>
 

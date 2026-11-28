@@ -72,18 +72,18 @@ h3 { font-size: 1.06rem; }
   color: var(--muted);
   line-height: 1.55;
 }
-.deposit-fields, .financing-fields {
+.deposit-fields, .financial-fields, .financial-rates {
   display: flex;
   flex-wrap: wrap;
   gap: .75rem;
 }
-.deposit-fields > div { flex: 1 0 min(100%, 7.25rem); min-width: 0; }
-.deposit-fields > :first-child { flex-basis: min(100%, 11.5rem); }
-.deposit-fields > .return-field { flex-basis: min(100%, 7.75rem); }
+.deposit-fields > div, .financial-fields > div, .financial-rates > div { flex: 1; min-width: min(100%, 7.25rem); }
+.deposit-fields > :first-child, .financial-fields > :first-child { min-width: min(100%, 11.5rem); }
 .financing-note { margin-top: .25rem; color: var(--muted); font-size: .9rem; }
-.financing-fields { margin-top: .75rem; }
-.financing-fields > div { flex: 1; min-width: min(100%, 7.25rem); }
-.financing-fields > :first-child { min-width: min(100%, 11.5rem); }
+.financial-fields { margin-top: .75rem; }
+.financial-fields > .financial-rates { min-width: min(100%, 15.25rem); }
+.financial-rates > :first-child { min-width: min(100%, 7.75rem); }
+.financial-rates > :last-child { min-width: min(100%, 6.75rem); }
 .brokerage-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -92,24 +92,28 @@ h3 { font-size: 1.06rem; }
 }
 .brokerage-limit { margin-top: .35rem; color: var(--muted); font-size: .85rem; line-height: 1.4; }
 .brokerage-limit:empty { display: none; }
-.financing-table {
-  width: 100%;
-  margin-top: .9rem;
-  border-collapse: collapse;
-  table-layout: fixed;
-  font-size: .9rem;
+.lease-financing {
+  display: grid;
+  gap: .5rem;
+  margin-top: 1rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--line);
 }
-.financing-table :is(th, td) {
-  padding: .55rem .25rem;
-  border-bottom: 1px solid var(--line);
+.lease-financing > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: baseline;
+  gap: .75rem;
+}
+.lease-financing label { color: var(--muted); font-size: .85rem; font-weight: 550; }
+.lease-financing dd {
   overflow-wrap: anywhere;
   text-align: right;
+  color: var(--forest);
+  font-size: .9rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
-.financing-table tr > :first-child { width: 36%; padding-inline-start: 0; text-align: left; }
-.financing-table tr > :last-child { padding-inline-end: 0; }
-.financing-table tbody th { color: var(--muted); font-size: .85rem; font-weight: 550; }
-.financing-table tbody td { color: var(--forest); font-weight: 650; font-variant-numeric: tabular-nums; }
-.financing-table tbody tr:last-child > * { padding-bottom: 0; border-bottom: 0; }
 label { display: block; font-size: .94rem; font-weight: 620; }
 .field {
   display: flex;
@@ -332,12 +336,6 @@ input[type="range"]::-moz-range-thumb {
 @media (max-width: 27rem) {
   .app-mark { width: 2.4rem; height: 2.4rem; }
   h1:lang(en) { font-size: 2rem; }
-}
-@media (max-width: 23rem) {
-  .financing-table { font-size: .8rem; }
-  .financing-table :is(th, td) { padding-inline: .125rem; }
-  .financing-table tr > :first-child { width: 28%; }
-  .financing-table tbody th { font-size: inherit; }
 }
 @media (forced-colors: active) {
   input[type="range"] { appearance: auto; }

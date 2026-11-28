@@ -4,7 +4,7 @@ A browser calculator for comparing the net monthly costs of two Korean rental ar
 
 ## How the comparison works
 
-The calculator assumes that you receive both deposits back in full. Each option uses the same available cash, borrows any shortfall with an interest-only loan, and invests any cash left after the deposit at the savings APY. The financing section shows the loan needed, cash left to invest, and the monthly interest paid and earned for both options. The example starts with a ₩500,000,000 전세 deposit, a 3.5% APY, ₩300,000,000 in available cash, a 5% annual loan rate, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent.
+The calculator assumes that you receive both deposits back in full. The Financial system section sets the available cash, annual loan rate, and savings APY for both options. Each option borrows any shortfall with an interest-only loan and invests any cash left after the deposit at the savings APY. The 전세 and 월세 panels each show the loan needed, cash left to invest, and monthly interest paid and earned. The example starts with a ₩500,000,000 전세 deposit, a 3.5% APY, ₩300,000,000 in available cash, a 5% annual loan rate, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent.
 
 The calculator saves your inputs in your browser. If you saved a loan amount in an earlier version, the calculator subtracts that amount from your larger deposit to infer your available cash, with a minimum of ₩0.
 
