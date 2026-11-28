@@ -3,7 +3,7 @@ import {
   parseDeposit, parseRate, parseTaxRate, parseWon,
 } from "./calculator.js?v=13";
 import { formatDecimal, mountNumberStepper } from "./number-stepper.js?v=2";
-import { chooseLanguage, translations } from "./translations.js?v=23";
+import { chooseLanguage, translations } from "./translations.js?v=24";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
