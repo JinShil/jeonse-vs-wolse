@@ -114,7 +114,7 @@
               <label for="loan-amount"><span data-i18n="loanAmount">Loan amount</span> <span class="sr-only" data-i18n="wonUnit">in won</span></label>
               <div class="field stepper-field">
                 <span aria-hidden="true">₩</span>
-                <input id="loan-amount" name="loanAmount" type="text" inputmode="numeric" value="0"
+                <input id="loan-amount" name="loanAmount" type="text" inputmode="numeric" value="200,000,000"
                        autocomplete="off" spellcheck="false" aria-describedby="loan-amount-error loan-note">
                 <div class="stepper">
                   <button type="button" data-step="1" aria-controls="loan-amount" aria-label="Increase loan amount by 10,000,000 won"
@@ -128,7 +128,7 @@
             <div>
               <label for="loan-rate" data-i18n="loanRate">Annual rate</label>
               <div class="field stepper-field">
-                <input id="loan-rate" name="loanRate" type="number" min="0" step="any" inputmode="decimal"
+                <input id="loan-rate" name="loanRate" type="number" min="0" step="any" inputmode="decimal" value="5"
                        autocomplete="off" spellcheck="false" aria-describedby="loan-rate-error loan-rate-unit">
                 <span aria-hidden="true">%</span>
                 <span id="loan-rate-unit" class="sr-only" data-i18n="loanRateHelp">Annual loan interest rate as a percentage.</span>
