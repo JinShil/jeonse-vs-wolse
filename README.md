@@ -4,14 +4,14 @@ A browser calculator for comparing the effective monthly costs of two Korean ren
 
 ## How the comparison works
 
-The calculator assumes that you fund both deposits from savings and receive them back in full. The example starts with a ₩300,000,000 전세 deposit, a 4% APY, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent.
+The calculator assumes that you fund both deposits from savings and receive them back in full. The example starts with a ₩500,000,000 전세 deposit, a 4% APY, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent.
 
 | Monthly amount | Calculation using APY as a percentage |
 | --- | --- |
 | 전세 cost | 전세 deposit × APY ÷ 1,200 |
 | 월세 cost | 월세 deposit × APY ÷ 1,200 + selected monthly rent |
 
-In the example, 전세 costs ₩1,000,000 per month and 월세 costs ₩1,250,000. Keeping the 월세 deposit fixed and lowering monthly rent to ₩500,000 brings the two options to break-even. Below that rent, 월세 is cheaper. The verdict compares totals rounded to whole won.
+In the example, 전세 costs ₩1,666,667 per month and 월세 costs ₩1,250,000. Keeping the 월세 deposit fixed and raising monthly rent to ₩1,166,667 brings the two options to break-even. Below that rent, 월세 is cheaper. The verdict compares totals rounded to whole won.
 
 The deposit slider starts with ₩1,000,000 steps and the monthly rent slider with ₩10,000 steps. Entering a larger amount expands that slider’s range. Typed amounts are compared to the exact won.
 

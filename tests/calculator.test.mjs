@@ -8,8 +8,11 @@ function compare(wolseDeposit, monthlyRent, annualReturn = "4", jeonseDeposit = 
   return compareLeases(jeonseDeposit, parseRate(annualReturn), wolseDeposit, monthlyRent);
 }
 
-test("the opening example favors 전세 by ₩250,000 per month", () => {
-  assert.deepEqual(compare(150_000_000n, 750_000n), { jeonseCost: 1_000_000n, wolseCost: 1_250_000n });
+test("the opening example favors 월세 by ₩416,667 per month", () => {
+  assert.deepEqual(compare(150_000_000n, 750_000n, "4", 500_000_000n), {
+    jeonseCost: 1_666_667n,
+    wolseCost: 1_250_000n,
+  });
 });
 
 test("an 8% savings return favors 월세 by ₩250,000", () => {
