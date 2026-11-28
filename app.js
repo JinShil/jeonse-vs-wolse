@@ -1,11 +1,11 @@
-import { compareLeases, monthlyAmount, parseDeposit, parseRate, parseWon } from "./calculator.js?v=2";
+import { compareLeases, monthlyAmount, parseApy, parseDeposit, parseWon } from "./calculator.js?v=3";
 
 const form = document.getElementById("lease-form");
 const { deposit, annualReturn, wolseDeposit, monthlyRent } = form.elements;
 const depositStep = 10_000_000n;
 const depositDown = form.querySelector('button[aria-controls="jeonse-deposit"][data-step="-1"]');
 const wolseDepositDown = form.querySelector('button[aria-controls="wolse-deposit"][data-step="-1"]');
-const exampleSavingsRate = parseRate(annualReturn.defaultValue);
+const exampleSavingsRate = parseApy(annualReturn.defaultValue);
 const rentStep = BigInt(document.getElementById("monthly-rent-slider").step);
 const calculator = document.querySelector(".calculator");
 const palette = getComputedStyle(calculator);
@@ -21,6 +21,10 @@ function setText(id, text) {
 
 function formatWon(amount) {
   return amount === null ? "—" : won.format(amount);
+}
+
+function formatApy(tenths) {
+  return `${tenths / 10n}.${tenths % 10n}`;
 }
 
 function divideRoundingUp(amount, step) {
@@ -84,7 +88,7 @@ function showBars(jeonseCost, wolseCost) {
 
 function updateComparison() {
   const amount = parseDeposit(deposit.value);
-  const savingsRate = parseRate(annualReturn.value);
+  const savingsRate = parseApy(annualReturn.value);
   const wolseAmount = parseWon(wolseDeposit.value);
   const rent = parseWon(monthlyRent.value);
   showError(deposit, amount === null, "Enter a deposit of at least ₩1 in whole won.");
@@ -155,12 +159,9 @@ function stepDeposit(input, direction) {
 }
 
 function stepRate(input, direction) {
-  const value = parseRate(input.value) === null ? "0" : input.value;
-  // A one-point step changes only the whole part, even for a rate like 4.125%.
-  const [whole, fraction] = value.split(".");
-  const next = BigInt(whole || "0") + BigInt(direction);
-  const suffix = fraction ? "." + fraction : "";
-  input.value = next < 0n || input.value.startsWith("-") ? "0" : String(next) + suffix;
+  const tenths = parseApy(input.value)?.units ?? 0n;
+  const next = tenths + BigInt(direction);
+  input.value = formatApy(next < 0n || input.value.startsWith("-") ? 0n : next);
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
@@ -174,6 +175,11 @@ for (const [input, step] of [[deposit, stepDeposit], [annualReturn, stepRate], [
     step(input, event.key === "ArrowUp" ? 1 : -1);
   });
 }
+
+annualReturn.addEventListener("blur", () => {
+  const rate = parseApy(annualReturn.value);
+  if (rate !== null) annualReturn.value = formatApy(rate.units);
+});
 
 // Select the ungrouped amount for editing and restore digit grouping on blur.
 for (const input of [deposit, wolseDeposit, monthlyRent]) {

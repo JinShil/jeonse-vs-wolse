@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compareLeases, parseDeposit, parseRate, parseWon } from "../calculator.js";
+import { compareLeases, parseApy, parseDeposit, parseRate, parseWon } from "../calculator.js";
 
 const exampleDeposit = 300_000_000n;
 
@@ -51,6 +51,10 @@ test("money and percentage inputs accept grouped won and nonnegative decimal rat
   assert.equal(parseWon("750,001"), 750_001n);
   assert.equal(parseWon("-1"), null);
   assert.deepEqual(parseRate(" .5 "), { units: 5n, scale: 10n });
+  assert.deepEqual(parseApy("4.125"), { units: 41n, scale: 10n });
+  assert.deepEqual(parseApy("4.15"), { units: 42n, scale: 10n });
+  assert.deepEqual(parseApy("0"), { units: 0n, scale: 10n });
+  assert.equal(parseApy("-0.1"), null);
   for (const invalid of ["", "0", "-1", "1.5", "12,50", "100 won"]) {
     assert.equal(parseDeposit(invalid), null);
   }

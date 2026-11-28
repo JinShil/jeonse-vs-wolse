@@ -22,6 +22,13 @@ function roundRatio(numerator, denominator) {
   return (numerator + denominator / 2n) / denominator;
 }
 
+export function parseApy(text) {
+  const rate = parseRate(text);
+  if (rate === null) return null;
+  const scale = 10n;
+  return { units: roundRatio(rate.units * scale, rate.scale), scale };
+}
+
 export function monthlyAmount(principal, rate) {
   if (principal === null || rate === null) return null;
   return roundRatio(principal * rate.units, 1200n * rate.scale);
