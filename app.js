@@ -4,6 +4,7 @@ const form = document.getElementById("lease-form");
 const { deposit, annualReturn, wolseDeposit, monthlyRent } = form.elements;
 const depositStep = 10_000_000n;
 const depositDown = form.querySelector('button[aria-controls="jeonse-deposit"][data-step="-1"]');
+const wolseDepositDown = form.querySelector('button[aria-controls="wolse-deposit"][data-step="-1"]');
 const exampleSavingsRate = parseRate(annualReturn.defaultValue);
 const rentStep = BigInt(document.getElementById("monthly-rent-slider").step);
 const calculator = document.querySelector(".calculator");
@@ -91,6 +92,7 @@ function updateComparison() {
   showError(wolseDeposit, wolseAmount === null, "Enter a deposit of ₩0 or more in whole won.");
   showError(monthlyRent, rent === null, "Enter monthly rent of ₩0 or more in whole won.");
   depositDown.setAttribute("aria-disabled", String(amount === null || amount <= depositStep));
+  wolseDepositDown.setAttribute("aria-disabled", String(wolseAmount === null || wolseAmount < depositStep));
   syncWolseDeposit(wolseAmount, amount);
   syncMonthlyRent(rent, rentSliderMaximum(amount, savingsRate));
 
@@ -144,9 +146,10 @@ function bindAmountSlider(input) {
 }
 
 function stepDeposit(input, direction) {
-  const amount = parseDeposit(input.value) ?? 0n;
+  const amount = parseWon(input.value) ?? 0n;
   const next = amount + BigInt(direction) * depositStep;
-  if (next <= 0n) return;
+  const minimum = input === deposit ? 1n : 0n;
+  if (next < minimum) return;
   input.value = document.activeElement === input ? String(next) : digits.format(next);
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
@@ -161,7 +164,7 @@ function stepRate(input, direction) {
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
-for (const [input, step] of [[deposit, stepDeposit], [annualReturn, stepRate]]) {
+for (const [input, step] of [[deposit, stepDeposit], [annualReturn, stepRate], [wolseDeposit, stepDeposit]]) {
   for (const button of form.querySelectorAll(`.stepper button[aria-controls="${input.id}"]`)) {
     button.addEventListener("click", () => step(input, button.dataset.step));
   }
