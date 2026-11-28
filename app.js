@@ -1,5 +1,5 @@
 import { compareLeases, monthlyAmount, parseApy, parseDeposit, parseWon } from "./calculator.js?v=3";
-import { chooseLanguage, translations } from "./translations.js?v=5";
+import { chooseLanguage, translations } from "./translations.js?v=6";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
@@ -115,7 +115,9 @@ function updateComparison() {
   syncMonthlyRent(rent, rentSliderMaximum(amount, savingsRate));
 
   const result = compareLeases(amount, savingsRate, wolseAmount, rent);
-  setText("jeonse-cost", formatWon(result.jeonseCost));
+  const monthlyReturn = formatWon(result.jeonseCost);
+  setText("jeonse-monthly-return", monthlyReturn);
+  setText("jeonse-cost", monthlyReturn);
   setText("wolse-cost", formatWon(result.wolseCost));
   showBars(result.jeonseCost, result.wolseCost);
   showVerdict(result.jeonseCost, result.wolseCost);

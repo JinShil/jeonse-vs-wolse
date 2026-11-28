@@ -99,11 +99,14 @@ h3 { font-size: 1.06rem; }
 }
 .intro-note { margin-top: .35rem; }
 .deposit-fields {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12.5rem), 1fr));
-  gap: 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
   margin-top: 1.6rem;
 }
+.deposit-fields > div { flex: 1 0 min(100%, 6.5rem); min-width: 0; }
+.deposit-fields > :first-child { flex-basis: min(100%, 12rem); }
+.deposit-fields > .return-field { flex-basis: min(100%, 8rem); }
 label { display: block; font-size: .94rem; font-weight: 620; }
 .field {
   display: flex;
@@ -128,6 +131,16 @@ label { display: block; font-size: .94rem; font-weight: 620; }
   background: transparent;
   font-size: 1.13rem;
   font-weight: 550;
+}
+.return-field output {
+  min-height: calc(3rem + 2px);
+  padding: .5rem .65rem;
+  border-color: var(--line);
+  background: #f2f6f3;
+  color: var(--forest);
+  font-size: 1.05rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
 }
 .field:focus-within, :focus-visible { outline: 3px solid #498777; outline-offset: 3px; }
 .field input:focus-visible { outline: 0; }

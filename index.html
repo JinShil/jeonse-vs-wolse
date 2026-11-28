@@ -7,8 +7,8 @@
   <meta name="description" content="Compare monthly Jeonse and Wolse costs using the deposits, monthly rent, and APY on your savings."
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
-  <link rel="stylesheet" href="./styles.css?v=11">
-  <script type="module" src="./app.js?v=14"></script>
+  <link rel="stylesheet" href="./styles.css?v=12">
+  <script type="module" src="./app.js?v=15"></script>
 </head>
 <body>
   <main class="page">
@@ -56,6 +56,10 @@
               </div>
             </div>
             <p class="error" id="annual-return-error"></p>
+          </div>
+          <div class="return-field">
+            <label for="jeonse-monthly-return" data-i18n="monthlyReturn">Monthly return</label>
+            <output id="jeonse-monthly-return" class="field" for="jeonse-deposit annual-return">—</output>
           </div>
         </div>
 
