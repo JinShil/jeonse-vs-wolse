@@ -8,7 +8,7 @@
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
   <link rel="stylesheet" href="./styles.css?v=11">
-  <script type="module" src="./app.js?v=13"></script>
+  <script type="module" src="./app.js?v=14"></script>
 </head>
 <body>
   <main class="page">
@@ -83,11 +83,17 @@
           <div class="amount-slider">
             <div class="slider-heading">
               <label for="monthly-rent-slider" data-i18n="monthlyRent">Monthly rent</label>
-              <div class="field slider-amount">
+              <div class="field slider-amount stepper-field">
                 <span aria-hidden="true">₩</span>
                 <input id="monthly-rent" name="monthlyRent" type="text" inputmode="numeric" value="750,000"
                        autocomplete="off" spellcheck="false" aria-label="Exact monthly rent in won" aria-describedby="monthly-rent-error"
                        data-i18n="exactMonthlyRent" data-i18n-attribute="aria-label">
+                <div class="stepper">
+                  <button type="button" data-step="1" aria-controls="monthly-rent" aria-label="Increase monthly rent by 100,000 won"
+                          data-i18n="increaseMonthlyRent" data-i18n-attribute="aria-label">▴</button>
+                  <button type="button" data-step="-1" aria-controls="monthly-rent" aria-label="Decrease monthly rent by 100,000 won"
+                          data-i18n="decreaseMonthlyRent" data-i18n-attribute="aria-label">▾</button>
+                </div>
               </div>
             </div>
             <input id="monthly-rent-slider" type="range" min="0" max="2920000" step="10000" value="750000" aria-valuetext="₩750,000">
