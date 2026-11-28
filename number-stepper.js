@@ -1,4 +1,4 @@
-import { parseRate, parseWon } from "./calculator.js?v=12";
+import { parseRate, parseWon } from "./calculator.js?v=13";
 
 const zero = { units: 0n, scale: 1n };
 

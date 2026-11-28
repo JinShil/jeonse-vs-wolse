@@ -8,8 +8,8 @@
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=30">
-  <script type="module" src="./app.js?v=29"></script>
+  <link rel="stylesheet" href="./styles.css?v=31">
+  <script type="module" src="./app.js?v=30"></script>
 </head>
 <body>
   <main class="page">
@@ -62,7 +62,12 @@
                 <input id="jeonse-deposit" name="deposit" type="text" inputmode="numeric" value="500,000,000"
                        autocomplete="off" spellcheck="false" aria-describedby="jeonse-deposit-error">
               </div>
+              <button class="break-even" id="jeonse-deposit-break-even" type="button" aria-controls="jeonse-deposit"
+                      aria-label="Break even by adjusting the Jeonse deposit" data-i18n="breakEvenJeonseDepositButton" data-i18n-attribute="aria-label">
+                <span data-i18n="breakEven">Break even</span>
+              </button>
               <p class="error" id="jeonse-deposit-error"></p>
+              <p class="break-even-status" id="jeonse-deposit-break-even-status" role="status"></p>
             </div>
             <div class="return-field">
               <label for="jeonse-monthly-return" data-i18n="monthlyReturn">Net monthly return</label>

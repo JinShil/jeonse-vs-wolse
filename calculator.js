@@ -112,8 +112,8 @@ export function compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthly
 }
 
 function findBreakEven(lower, upper, target, costAt) {
-  // Both net rent and the capped fee can increase in steps. Check that the first
-  // amount reaching the target actually matches it.
+  // Rounded costs and brokerage brackets can skip whole-won totals. Check
+  // that the first amount reaching the target actually matches it.
   while (lower < upper) {
     const amount = (lower + upper) / 2n;
     if (costAt(amount) < target) lower = amount + 1n;
@@ -143,33 +143,51 @@ export function breakEvenRent(jeonseDeposit, annualReturn, wolseDeposit, financi
 export function breakEvenDeposit(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing = {}) {
   const { jeonseCost, wolseCost, wolse: { rentCredit } } =
     compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing);
-  const { cashAvailable, rate: loanRate = null, wolseBrokerageRate, wolseLeaseMonths = financing.leaseMonths } = financing;
   if (jeonseCost === null || rentCredit === null) {
     return { amount: null, reason: "missingInputs" };
   }
   if (wolseCost === jeonseCost) return { amount: wolseDeposit };
 
+  return findBreakEvenDeposit(jeonseCost, jeonseDeposit, annualReturn, financing, {
+    rent: monthlyRent, rentCredit, brokerageRate: financing.wolseBrokerageRate, leaseMonths: financing.wolseLeaseMonths,
+  });
+}
+
+export function breakEvenJeonseDeposit(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing = {}) {
+  const { jeonseCost, wolseCost } = compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing);
+  if (wolseCost === null) return { amount: null, reason: "missingInputs" };
+  if (jeonseCost === wolseCost && jeonseDeposit > 0n) return { amount: jeonseDeposit };
+
+  return findBreakEvenDeposit(wolseCost, wolseDeposit, annualReturn, financing, {
+    minimum: 1n, brokerageRate: financing.jeonseBrokerageRate, leaseMonths: financing.jeonseLeaseMonths,
+  });
+}
+
+function findBreakEvenDeposit(target, fixedDeposit, annualReturn, financing, {
+  minimum = 0n, rent = 0n, rentCredit = 0n, brokerageRate, leaseMonths = financing.leaseMonths,
+}) {
+  const { cashAvailable, rate: loanRate = null } = financing;
   const savingsRate = afterTaxSavingsRate(annualReturn, financing.withholdingRate);
   const costAt = deposit => monthlyNetCost({
     ...depositFinancing(deposit, savingsRate, financing),
-    ...leaseBrokerage(deposit, monthlyRent, wolseBrokerageRate, wolseLeaseMonths),
-  }, monthlyRent, rentCredit);
-  const cashCost = costAt(cashAvailable);
-  if (cashCost === null || (cashCost > jeonseCost && savingsRate === null && cashAvailable > 0n)) {
+    ...leaseBrokerage(deposit, rent, brokerageRate, leaseMonths),
+  }, rent, rentCredit);
+  const startingDeposit = cashAvailable < minimum ? minimum : cashAvailable;
+  const startingCost = costAt(startingDeposit);
+  if (startingCost === null || (startingCost > target && savingsRate === null && startingDeposit > minimum)) {
     return { amount: null, reason: "missingInputs" };
   }
 
-  const lower = savingsRate === null || cashCost < jeonseCost ? cashAvailable : 0n;
-  let upper = cashAvailable;
-  if (cashCost < jeonseCost) {
+  const lower = savingsRate === null || startingCost < target ? startingDeposit : minimum;
+  let upper = startingDeposit;
+  if (startingCost < target) {
     if (loanRate === null) return { amount: null, reason: "missingInputs" };
-    if (loanRate.units === 0n && wolseBrokerageRate?.units === 0n) return { amount: null, reason: "noMatch" };
+    if (loanRate.units === 0n && brokerageRate?.units === 0n) return { amount: null, reason: "noMatch" };
     // A positive loan or brokerage rate eventually raises costs to the target.
-    // A lower Wolse fee can make that deposit larger than the Jeonse deposit.
-    if (jeonseDeposit > upper) upper = jeonseDeposit;
-    while (costAt(upper) < jeonseCost) upper = upper * 2n + 1n;
+    if (fixedDeposit > upper) upper = fixedDeposit;
+    while (costAt(upper) < target) upper = upper * 2n + 1n;
   }
-  return findBreakEven(lower, upper, jeonseCost, costAt);
+  return findBreakEven(lower, upper, target, costAt);
 }
 
 // Residential lease limits from Article 20 and Appendix 1 of the Korean brokerage regulations.

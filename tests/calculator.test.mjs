@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  breakEvenDeposit, breakEvenRent, brokerageFee, compareLeases, parseApy, parseDeposit, parseRate, parseTaxRate, parseWon,
+  breakEvenDeposit, breakEvenJeonseDeposit, breakEvenRent, brokerageFee, compareLeases,
+  parseApy, parseDeposit, parseRate, parseTaxRate, parseWon,
 } from "../calculator.js";
 
 const exampleDeposit = 300_000_000n;
@@ -274,6 +275,40 @@ test("break-even deposit includes brokerage, rent credit, and after-tax savings"
     const { jeonseCost, wolseCost } = compareLeases(jeonse, apy, result.amount, rent, financing);
     assert.equal(jeonseCost, wolseCost);
   }
+});
+
+test("break-even Jeonse finds deposits on both sides of the cash balance", () => {
+  const apy = parseApy("3.5");
+  const wolse = 150_000_000n;
+  const financing = { cashAvailable: 300_000_000n, rate: parseRate("5"), ...koreanTaxRates };
+  const separateTerms = { ...financing, jeonseLeaseMonths: 12n, wolseLeaseMonths: 36n };
+  const negotiatedRates = {
+    ...financing, jeonseBrokerageRate: parseRate("0.25"), wolseBrokerageRate: parseRate("0.13"),
+  };
+  for (const [rent, options, expected] of [
+    [750_000n, financing, 360_116_280n],
+    [100_000n, financing, 183_268_694n],
+    [750_000n, separateTerms, 347_801_880n],
+    [750_000n, negotiatedRates, 358_141_560n],
+  ]) {
+    const result = breakEvenJeonseDeposit(null, apy, wolse, rent, options);
+    assert.deepEqual(result, { amount: expected });
+    const { jeonseCost, wolseCost } = compareLeases(result.amount, apy, wolse, rent, options);
+    assert.equal(jeonseCost, wolseCost);
+  }
+  const alreadyEven = 360_116_400n;
+  assert.deepEqual(breakEvenJeonseDeposit(alreadyEven, apy, wolse, 750_000n, financing), { amount: alreadyEven });
+});
+
+test("break-even Jeonse requires a positive deposit and an exact cost match", () => {
+  const apy = parseApy("0");
+  const noMatch = { amount: null, reason: "noMatch" };
+  const cashOnly = { cashAvailable: 1_000_000_000n, leaseMonths: 1n };
+  assert.deepEqual(breakEvenJeonseDeposit(500_000_000n, apy, 0n, 1_700_000n, cashOnly), noMatch);
+  const borrowed = { cashAvailable: 0n, rate: parseRate("1200"), ...feesWaived };
+  assert.deepEqual(breakEvenJeonseDeposit(500_000_000n, apy, 0n, 0n, borrowed), noMatch);
+  assert.deepEqual(breakEvenJeonseDeposit(null, apy, 0n, 0n, { ...borrowed, rate: parseRate("0") }), { amount: 1n });
+  assert.deepEqual(breakEvenJeonseDeposit(null, apy, 0n, null, borrowed), { amount: null, reason: "missingInputs" });
 });
 
 test("both break-even calculations use the separate lease terms", () => {

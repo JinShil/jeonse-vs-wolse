@@ -28,7 +28,7 @@ In the example, 전세 borrows ₩200,000,000 and pays ₩833,333 per month in i
 
 The 월세 deposit slider ends at the 전세 deposit and moves in ₩1,000,000 steps, with a shorter final step when needed. The monthly rent slider ends at twice the monthly interest on the 전세 deposit, rounded up to a ₩10,000 increment with a ₩10,000 minimum. When APY is zero or unavailable, the rent slider uses the 3.5% example APY to set its range. You can type an exact amount above either slider’s limit.
 
-The Break even buttons solve for the 월세 deposit or monthly rent while holding the other value fixed. They recalculate the applicable brokerage fee for the new rent or deposit and fill in a whole-won amount when the displayed monthly costs can be made equal. The amount can fall between slider ticks or above the slider limit.
+The Break even buttons solve for either deposit or the 월세 rent while holding the other entries fixed. They recalculate the applicable brokerage fee for the new rent or deposit and fill in a whole-won amount when the displayed monthly costs can be made equal. When adjusting a 월세 value, the amount can fall between slider ticks or above the slider limit.
 
 ## Residential brokerage fees
 
