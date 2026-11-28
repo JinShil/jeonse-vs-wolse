@@ -281,8 +281,13 @@ input[type="range"]::-moz-range-thumb {
 .summary h2 { color: #f4f6f7; font-size: 1rem; font-weight: 550; }
 .verdict { margin-top: .625rem; }
 #verdict-label { display: block; margin-bottom: .1rem; font-size: 1.2rem; font-weight: 600; }
+.verdict-amount {
+  display: flex;
+  align-items: baseline;
+  align-items: last baseline;
+  gap: .25rem;
+}
 .savings {
-  display: block;
   font-size: clamp(2rem, 3.7vw, 3rem);
   font-weight: 670;
   line-height: 1.15;
@@ -290,7 +295,8 @@ input[type="range"]::-moz-range-thumb {
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
-.period { display: block; margin-top: .15rem; color: #f4f6f7; }
+.period { flex: none; color: #f4f6f7; font-size: .95rem; white-space: nowrap; }
+.calculator:not([data-verdict]) .period { display: none; }
 .cost-list { display: grid; gap: .85rem; margin-top: .7rem; }
 .cost-row {
   position: relative;
