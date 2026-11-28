@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { brokerageFee, compareLeases, parseApy, parseDeposit, parseRate, parseWon } from "../calculator.js";
+import {
+  breakEvenDeposit, breakEvenRent, brokerageFee, compareLeases, parseApy, parseDeposit, parseRate, parseWon,
+} from "../calculator.js";
 
 const exampleDeposit = 300_000_000n;
 
@@ -135,6 +137,62 @@ test("incomplete inputs clear only the totals that use them", () => {
   assert.deepEqual(compare(0n, 750_000n, "4", null), { jeonseCost: null, wolseCost: -250_000n });
   assert.deepEqual(compare(null, 750_000n), { jeonseCost: 0n, wolseCost: null });
   assert.deepEqual(compare(150_000_000n, null), { jeonseCost: 0n, wolseCost: null });
+});
+
+test("break-even rent includes loan interest and investment earnings at the fixed deposit", () => {
+  const jeonse = 500_000_000n;
+  const wolse = 150_000_000n;
+  const apy = parseApy("3.5");
+  const financing = { cashAvailable: 300_000_000n, rate: parseRate("5") };
+  assert.deepEqual(breakEvenRent(jeonse, apy, wolse, financing), { amount: 1_270_833n });
+  assert.deepEqual(breakEvenRent(jeonse, apy, jeonse, financing), { amount: 0n });
+  const invested = { cashAvailable: 600_000_000n, rate: null };
+  assert.deepEqual(breakEvenRent(jeonse, parseApy("4"), wolse, invested), { amount: 1_166_667n });
+});
+
+test("break-even deposit matches the rounded costs on both sides of the cash balance", () => {
+  const jeonse = 500_000_000n;
+  const apy = parseApy("3.5");
+  const financing = { cashAvailable: 300_000_000n, rate: parseRate("5") };
+  for (const [rent, expected] of [
+    [750_000n, 319_999_920n],
+    [833_333n, 300_000_000n],
+    [1_000_000n, 242_857_029n],
+    [1_708_333n, 0n],
+  ]) {
+    const result = breakEvenDeposit(jeonse, apy, null, rent, financing);
+    assert.deepEqual(result, { amount: expected });
+    const { jeonseCost, wolseCost } = compareLeases(jeonse, apy, result.amount, rent, financing);
+    assert.equal(jeonseCost, wolseCost);
+  }
+  assert.deepEqual(breakEvenDeposit(jeonse, apy, 320_000_000n, 750_000n, financing), { amount: 320_000_000n });
+});
+
+test("break-even reports missing inputs and impossible matches", () => {
+  const jeonse = 500_000_000n;
+  const wolse = 150_000_000n;
+  const apy = parseApy("3.5");
+  const financing = { cashAvailable: 300_000_000n, rate: parseRate("5") };
+  const missingInputs = { amount: null, reason: "missingInputs" };
+  const noMatch = { amount: null, reason: "noMatch" };
+  assert.deepEqual(breakEvenRent(jeonse, apy, null, financing), missingInputs);
+  assert.deepEqual(breakEvenDeposit(jeonse, apy, wolse, null, financing), missingInputs);
+  assert.deepEqual(breakEvenDeposit(jeonse, null, wolse, 1_000_000n, financing), missingInputs);
+  assert.deepEqual(breakEvenRent(jeonse, apy, 600_000_000n, financing), noMatch);
+  assert.deepEqual(breakEvenDeposit(jeonse, apy, wolse, 1_708_334n, financing), noMatch);
+  assert.deepEqual(breakEvenDeposit(jeonse, parseApy("0"), wolse, 1_000_000n, financing), noMatch);
+  const steepLoan = { cashAvailable: 0n, rate: parseRate("2400") };
+  assert.deepEqual(breakEvenDeposit(10n, apy, 0n, 1n, steepLoan), noMatch);
+});
+
+test("break-even handles flat costs and exact amounts beyond the safe-integer range", () => {
+  const apy = parseApy("0");
+  const financing = { cashAvailable: 0n, rate: parseRate("0") };
+  assert.deepEqual(breakEvenDeposit(500_000_000n, apy, 150_000_000n, 0n, financing), { amount: 150_000_000n });
+  const jeonse = 9_007_199_254_740_993n;
+  const wholeWonRate = { cashAvailable: 0n, rate: parseRate("1200") };
+  assert.deepEqual(breakEvenDeposit(jeonse, apy, 0n, 123n, wholeWonRate), { amount: jeonse - 123n });
+  assert.deepEqual(breakEvenRent(jeonse, apy, jeonse - 123n, wholeWonRate), { amount: 123n });
 });
 
 test("residential brokerage uses the rate and won cap for the transaction bracket", () => {

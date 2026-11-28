@@ -1,7 +1,7 @@
 import {
-  brokerageFee, compareLeases, monthlyAmount, parseApy, parseDeposit, parseRate, parseWon,
-} from "./calculator.js?v=8";
-import { chooseLanguage, translations } from "./translations.js?v=13";
+  breakEvenDeposit, breakEvenRent, brokerageFee, compareLeases, monthlyAmount, parseApy, parseDeposit, parseRate, parseWon,
+} from "./calculator.js?v=9";
+import { chooseLanguage, translations } from "./translations.js?v=14";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
@@ -138,14 +138,22 @@ function showBars(jeonseCost, wolseCost) {
   }
 }
 
+function readComparisonInputs() {
+  return {
+    amount: parseDeposit(deposit.value),
+    savingsRate: parseApy(annualReturn.value),
+    wolseAmount: parseWon(wolseDeposit.value),
+    rent: parseWon(monthlyRent.value),
+    financing: { cashAvailable: parseWon(cashAvailable.value), rate: parseRate(loanRate.value) },
+  };
+}
+
 function updateComparison() {
-  const amount = parseDeposit(deposit.value);
-  const savingsRate = parseApy(annualReturn.value);
-  const availableCash = parseWon(cashAvailable.value);
-  const borrowingRate = parseRate(loanRate.value);
-  const wolseAmount = parseWon(wolseDeposit.value);
-  const rent = parseWon(monthlyRent.value);
-  const result = compareLeases(amount, savingsRate, wolseAmount, rent, { cashAvailable: availableCash, rate: borrowingRate });
+  const { amount, savingsRate, wolseAmount, rent, financing } = readComparisonInputs();
+  const { cashAvailable: availableCash, rate: borrowingRate } = financing;
+  const result = compareLeases(amount, savingsRate, wolseAmount, rent, financing);
+  setText("wolse-deposit-break-even-status", "");
+  setText("monthly-rent-break-even-status", "");
   const loanRequired = (result.jeonse.loanNeeded ?? 0n) > 0n || (result.wolse.loanNeeded ?? 0n) > 0n;
   showError(deposit, amount === null, messages.jeonseDepositError);
   showError(annualReturn, savingsRate === null, messages.apyError);
@@ -173,6 +181,22 @@ function updateComparison() {
   setText("wolse-cost", formatWon(result.wolseCost));
   showBars(result.jeonseCost, result.wolseCost);
   showVerdict(result.jeonseCost, result.wolseCost);
+}
+
+function applyBreakEven(input) {
+  activeEdit?.input.blur();
+  const { amount, savingsRate, wolseAmount, rent, financing } = readComparisonInputs();
+  const adjustingDeposit = input === wolseDeposit;
+  const result = adjustingDeposit
+    ? breakEvenDeposit(amount, savingsRate, wolseAmount, rent, financing)
+    : breakEvenRent(amount, savingsRate, wolseAmount, financing);
+  if (result.amount === null) {
+    const unavailable = adjustingDeposit ? messages.breakEvenDepositUnavailable : messages.breakEvenRentUnavailable;
+    setText(input.id + "-break-even-status", result.reason === "missingInputs" ? messages.breakEvenInputs : unavailable);
+    return;
+  }
+  input.value = digits.format(result.amount);
+  input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
 function bindAmountSlider(input) {
@@ -364,6 +388,9 @@ form.addEventListener("input", (event) => {
   updateComparison();
   if (event.target !== activeEdit?.input) saveWidgetState();
 });
+for (const input of [wolseDeposit, monthlyRent]) {
+  document.getElementById(input.id + "-break-even").addEventListener("click", () => applyBreakEven(input));
+}
 form.addEventListener("submit", (event) => event.preventDefault());
 let detailsOpen = methodDetails.open;
 methodDetails.addEventListener("toggle", () => {

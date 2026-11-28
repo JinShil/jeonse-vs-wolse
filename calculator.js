@@ -29,10 +29,12 @@ export function parseApy(text) {
   return { units: roundRatio(rate.units * scale, rate.scale), scale };
 }
 
+const monthlyPercentDenominator = 1200n;
+
 export function monthlyAmount(principal, rate) {
   if (principal === 0n) return 0n;
   if (principal === null || rate === null) return null;
-  return roundRatio(principal * rate.units, 1200n * rate.scale);
+  return roundRatio(principal * rate.units, monthlyPercentDenominator * rate.scale);
 }
 
 export function loanPrincipal(deposit, cashAvailable) {
@@ -61,6 +63,40 @@ export function compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthly
   const jeonse = depositFinancing(jeonseDeposit, annualReturn, financing);
   const wolse = depositFinancing(wolseDeposit, annualReturn, financing);
   return { jeonseCost: monthlyNetCost(jeonse), wolseCost: monthlyNetCost(wolse, monthlyRent), jeonse, wolse };
+}
+
+export function breakEvenRent(jeonseDeposit, annualReturn, wolseDeposit, financing = {}) {
+  const { jeonseCost, wolseCost } = compareLeases(jeonseDeposit, annualReturn, wolseDeposit, 0n, financing);
+  if (jeonseCost === null || wolseCost === null) return { amount: null, reason: "missingInputs" };
+  const amount = jeonseCost - wolseCost;
+  return amount < 0n ? { amount: null, reason: "noMatch" } : { amount };
+}
+
+export function breakEvenDeposit(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing = {}) {
+  const { jeonseCost, wolseCost } = compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing);
+  if (jeonseCost === null || monthlyRent === null) return { amount: null, reason: "missingInputs" };
+  if (wolseCost === jeonseCost) return { amount: wolseDeposit };
+
+  const { cashAvailable, rate: loanRate = null } = financing;
+  const target = jeonseCost - monthlyRent;
+  let amount = cashAvailable;
+  if (target !== 0n) {
+    const investing = target < 0n;
+    if (investing && cashAvailable === 0n) return { amount: null, reason: "noMatch" };
+    const rate = investing ? annualReturn : loanRate;
+    if (rate === null) return { amount: null, reason: "missingInputs" };
+    if (rate.units === 0n) return { amount: null, reason: "noMatch" };
+    const interest = investing ? -target : target;
+    const principal = roundRatio(interest * monthlyPercentDenominator * rate.scale, rate.units);
+    amount = investing ? cashAvailable - principal : cashAvailable + principal;
+  }
+
+  if (amount < 0n) amount = 0n;
+  // With nonnegative rent, an attainable match can be found at or below the Jeonse deposit.
+  if (amount > jeonseDeposit) amount = jeonseDeposit;
+  // Verify the candidate using the same whole-won totals as the comparison.
+  const cost = monthlyNetCost(depositFinancing(amount, annualReturn, financing), monthlyRent);
+  return cost === jeonseCost ? { amount } : { amount: null, reason: "noMatch" };
 }
 
 // Residential lease limits from Article 20 and Appendix 1 of the Korean brokerage regulations.

@@ -233,8 +233,23 @@ input[type="range"]::-moz-range-thumb {
   background: var(--indicator-color) var(--indicator-gradient);
   box-shadow: 0 0 0 1px var(--indicator-color);
 }
-.scale { display: flex; justify-content: space-between; gap: .75rem; color: var(--muted); font-size: .875rem; }
-.scale span:last-child { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+.scale { display: flex; align-items: center; justify-content: space-between; gap: .625rem; color: var(--muted); font-size: .875rem; }
+.scale > span:last-child { min-width: 0; text-align: right; overflow-wrap: anywhere; }
+.break-even {
+  flex: none;
+  min-height: 1.75rem;
+  padding: 0 .55rem;
+  border: 1px solid #aebfb6;
+  border-radius: .4rem;
+  background: #f2f6f3;
+  color: var(--forest);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.break-even:hover { background: #e2ebe5; }
+.break-even-status { color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.break-even-status:not(:empty) { margin-top: .25rem; }
 .cost-description { color: var(--muted); font-size: .9rem; }
 .cost-list dd {
   font-weight: 650;
@@ -352,6 +367,7 @@ input[type="range"]::-moz-range-thumb {
 @media (pointer: coarse) {
   :root { --field-height: 3.125rem; }
   input[type="range"] { height: 2.1rem; }
+  .break-even { min-height: 2rem; }
 }
 @media (forced-colors: active) {
   input[type="range"] { appearance: auto; }

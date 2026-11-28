@@ -8,8 +8,8 @@
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=21">
-  <script type="module" src="./app.js?v=23"></script>
+  <link rel="stylesheet" href="./styles.css?v=22">
+  <script type="module" src="./app.js?v=24"></script>
 </head>
 <body>
   <main class="page">
@@ -100,8 +100,16 @@
               </div>
             </div>
             <input id="wolse-deposit-slider" type="range" min="0" max="500000000" step="1000000" value="150000000" aria-valuetext="₩150,000,000">
-            <div class="scale" aria-hidden="true"><span>₩0</span><span id="wolse-deposit-maximum">₩500,000,000</span></div>
+            <div class="scale">
+              <span aria-hidden="true">₩0</span>
+              <button class="break-even" id="wolse-deposit-break-even" type="button" aria-controls="wolse-deposit wolse-deposit-slider"
+                      aria-label="Break even by adjusting the Wolse deposit" data-i18n="breakEvenDepositButton" data-i18n-attribute="aria-label">
+                <span data-i18n="breakEven">Break even</span>
+              </button>
+              <span id="wolse-deposit-maximum" aria-hidden="true">₩500,000,000</span>
+            </div>
             <p class="error" id="wolse-deposit-error"></p>
+            <p class="break-even-status" id="wolse-deposit-break-even-status" role="status"></p>
           </div>
           <div class="amount-slider">
             <div class="slider-heading">
@@ -120,8 +128,16 @@
               </div>
             </div>
             <input id="monthly-rent-slider" type="range" min="0" max="2920000" step="10000" value="750000" aria-valuetext="₩750,000">
-            <div class="scale" aria-hidden="true"><span>₩0</span><span id="monthly-rent-maximum">₩2,920,000</span></div>
+            <div class="scale">
+              <span aria-hidden="true">₩0</span>
+              <button class="break-even" id="monthly-rent-break-even" type="button" aria-controls="monthly-rent monthly-rent-slider"
+                      aria-label="Break even by adjusting the monthly rent" data-i18n="breakEvenRentButton" data-i18n-attribute="aria-label">
+                <span data-i18n="breakEven">Break even</span>
+              </button>
+              <span id="monthly-rent-maximum" aria-hidden="true">₩2,920,000</span>
+            </div>
             <p class="error" id="monthly-rent-error"></p>
+            <p class="break-even-status" id="monthly-rent-break-even-status" role="status"></p>
           </div>
           <div class="brokerage-fields" role="group" aria-label="Wolse brokerage" data-i18n="wolseBrokerage" data-i18n-attribute="aria-label">
             <div>
