@@ -1,5 +1,5 @@
-import { compareLeases, monthlyAmount, parseApy, parseDeposit, parseRate, parseWon } from "./calculator.js?v=4";
-import { chooseLanguage, translations } from "./translations.js?v=7";
+import { compareLeases, loanPrincipal, monthlyAmount, parseApy, parseDeposit, parseRate, parseWon } from "./calculator.js?v=5";
+import { chooseLanguage, translations } from "./translations.js?v=8";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
@@ -105,30 +105,35 @@ function showBars(jeonseCost, wolseCost) {
 function updateComparison() {
   const amount = parseDeposit(deposit.value);
   const savingsRate = parseApy(annualReturn.value);
-  const borrowed = loanAmount.value.trim() === "" ? 0n : parseWon(loanAmount.value);
+  const loanLimit = loanAmount.value.trim() === "" ? 0n : parseWon(loanAmount.value);
   const borrowingRate = parseRate(loanRate.value);
   const wolseAmount = parseWon(wolseDeposit.value);
   const rent = parseWon(monthlyRent.value);
-  const hasLoan = borrowed !== null && borrowed > 0n;
-  const loanExceedsDeposit = hasLoan && amount !== null && borrowed > amount;
+  const jeonseBorrowed = loanPrincipal(amount, loanLimit);
+  const wolseBorrowed = loanPrincipal(wolseAmount, loanLimit);
+  const jeonseFinanced = jeonseBorrowed !== null && jeonseBorrowed > 0n;
+  const wolseFinanced = wolseBorrowed !== null && wolseBorrowed > 0n;
   showError(deposit, amount === null, messages.jeonseDepositError);
   showError(annualReturn, savingsRate === null, messages.apyError);
-  showError(loanAmount, borrowed === null || loanExceedsDeposit,
-    loanExceedsDeposit ? messages.loanAmountMaximumError : messages.loanAmountError);
-  showError(loanRate, hasLoan && borrowingRate === null, messages.loanRateError);
+  showError(loanAmount, loanLimit === null, messages.loanAmountError);
+  showError(loanRate, (jeonseFinanced || wolseFinanced) && borrowingRate === null, messages.loanRateError);
   showError(wolseDeposit, wolseAmount === null, messages.wolseDepositError);
   showError(monthlyRent, rent === null, messages.rentError);
   depositDown.setAttribute("aria-disabled", String(amount === null || amount <= depositStep));
-  loanAmountDown.setAttribute("aria-disabled", String(borrowed === null || borrowed < depositStep));
+  loanAmountDown.setAttribute("aria-disabled", String(loanLimit === null || loanLimit < depositStep));
   wolseDepositDown.setAttribute("aria-disabled", String(wolseAmount === null || wolseAmount < depositStep));
   monthlyRentDown.setAttribute("aria-disabled", String(rent === null || rent < rentButtonStep));
   syncWolseDeposit(wolseAmount, amount);
   syncMonthlyRent(rent, rentSliderMaximum(amount, savingsRate));
 
-  const result = compareLeases(amount, savingsRate, wolseAmount, rent, { amount: borrowed, rate: borrowingRate });
+  const result = compareLeases(amount, savingsRate, wolseAmount, rent, { amount: loanLimit, rate: borrowingRate });
   setText("jeonse-monthly-return", formatWon(monthlyAmount(amount, savingsRate)));
-  setText("loan-monthly-interest", formatWon(borrowed === 0n ? 0n : monthlyAmount(borrowed, borrowingRate)));
-  setText("jeonse-cost-description", hasLoan ? messages.jeonseLoanCost : messages.forgoneInterest);
+  for (const [lease, principal] of [["jeonse", jeonseBorrowed], ["wolse", wolseBorrowed]]) {
+    const interest = principal === 0n ? 0n : monthlyAmount(principal, borrowingRate);
+    setText(`${lease}-loan-interest`, formatWon(interest));
+  }
+  setText("jeonse-cost-description", jeonseFinanced ? messages.financedDepositCost : messages.forgoneInterest);
+  setText("wolse-cost-description", wolseFinanced ? messages.financedRentCost : messages.rentAndInterest);
   setText("jeonse-cost", formatWon(result.jeonseCost));
   setText("wolse-cost", formatWon(result.wolseCost));
   showBars(result.jeonseCost, result.wolseCost);

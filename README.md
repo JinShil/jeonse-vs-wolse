@@ -4,13 +4,13 @@ A browser calculator for comparing the effective monthly costs of two Korean ren
 
 ## How the comparison works
 
-The calculator assumes that you receive both deposits back in full. You can finance part or all of the 전세 deposit with an interest-only loan at a constant balance. The example starts with a ₩500,000,000 전세 deposit, a 3.5% APY, a ₩0 loan, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent. The calculator saves your inputs and whether the calculation details are open in your browser so you can resume on your next visit.
+The calculator assumes that you receive both deposits back in full. Enter the amount available from an interest-only loan and its annual interest rate. Each option borrows up to its own deposit, and the loan section shows the monthly interest on each of those balances. The example starts with a ₩500,000,000 전세 deposit, a 3.5% APY, a ₩0 loan, a ₩150,000,000 월세 deposit, and ₩750,000 in monthly rent. The calculator saves your inputs and whether the calculation details are open in your browser so you can resume on your next visit.
 
 | Monthly amount | Calculation using annual rates as percentages |
 | --- | --- |
-| Loan interest | Loan amount × annual loan rate ÷ 1,200 |
-| 전세 cost | (전세 deposit − loan amount) × APY ÷ 1,200 + loan interest |
-| 월세 cost | 월세 deposit × APY ÷ 1,200 + selected monthly rent |
+| Loan interest for each option | Amount borrowed for that deposit × annual loan rate ÷ 1,200 |
+| 전세 cost | Cash portion of 전세 deposit × APY ÷ 1,200 + 전세 loan interest |
+| 월세 cost | Cash portion of 월세 deposit × APY ÷ 1,200 + 월세 loan interest + selected monthly rent |
 
 In the example, 전세 costs ₩1,458,333 per month and 월세 costs ₩1,187,500. Keeping the 월세 deposit fixed and raising monthly rent to ₩1,020,833 brings the two options to break-even. Below that rent, 월세 is cheaper. The verdict compares totals rounded to whole won.
 

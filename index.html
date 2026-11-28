@@ -7,8 +7,8 @@
   <meta name="description" content="Compare monthly Jeonse and Wolse costs using the deposits, monthly rent, and APY on your savings."
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
-  <link rel="stylesheet" href="./styles.css?v=13">
-  <script type="module" src="./app.js?v=16"></script>
+  <link rel="stylesheet" href="./styles.css?v=14">
+  <script type="module" src="./app.js?v=17"></script>
 </head>
 <body>
   <main class="page">
@@ -63,47 +63,6 @@
           </div>
         </div>
 
-        <section class="split" aria-labelledby="loan-title">
-          <h3 id="loan-title" data-i18n="loanTitle">Jeonse loan</h3>
-          <div class="deposit-fields loan-fields">
-            <div>
-              <label for="loan-amount"><span data-i18n="loanAmount">Loan amount</span> <span class="sr-only" data-i18n="wonUnit">in won</span></label>
-              <div class="field stepper-field">
-                <span aria-hidden="true">₩</span>
-                <input id="loan-amount" name="loanAmount" type="text" inputmode="numeric" value="0"
-                       autocomplete="off" spellcheck="false" aria-describedby="loan-amount-error">
-                <div class="stepper">
-                  <button type="button" data-step="1" aria-controls="loan-amount" aria-label="Increase loan amount by 10,000,000 won"
-                          data-i18n="increaseLoanAmount" data-i18n-attribute="aria-label">▴</button>
-                  <button type="button" data-step="-1" aria-controls="loan-amount" aria-label="Decrease loan amount by 10,000,000 won"
-                          data-i18n="decreaseLoanAmount" data-i18n-attribute="aria-label">▾</button>
-                </div>
-              </div>
-              <p class="error" id="loan-amount-error"></p>
-            </div>
-            <div>
-              <label for="loan-rate" data-i18n="loanRate">Annual rate</label>
-              <div class="field stepper-field">
-                <input id="loan-rate" name="loanRate" type="number" min="0" step="any" inputmode="decimal"
-                       autocomplete="off" spellcheck="false" aria-describedby="loan-rate-error loan-rate-unit">
-                <span aria-hidden="true">%</span>
-                <span id="loan-rate-unit" class="sr-only" data-i18n="loanRateHelp">Annual loan interest rate as a percentage.</span>
-                <div class="stepper">
-                  <button type="button" data-step="1" aria-controls="loan-rate" aria-label="Increase loan rate by 0.1 percentage points"
-                          data-i18n="increaseLoanRate" data-i18n-attribute="aria-label">▴</button>
-                  <button type="button" data-step="-1" aria-controls="loan-rate" aria-label="Decrease loan rate by 0.1 percentage points"
-                          data-i18n="decreaseLoanRate" data-i18n-attribute="aria-label">▾</button>
-                </div>
-              </div>
-              <p class="error" id="loan-rate-error"></p>
-            </div>
-            <div class="return-field">
-              <label for="loan-monthly-interest" data-i18n="monthlyLoanInterest">Monthly interest</label>
-              <output id="loan-monthly-interest" class="field" for="loan-amount loan-rate">—</output>
-            </div>
-          </div>
-        </section>
-
         <div class="split" role="group" aria-label="Wolse deposit and rent" data-i18n="wolseGroup" data-i18n-attribute="aria-label">
           <div class="amount-slider">
             <div class="slider-heading">
@@ -146,6 +105,54 @@
             <p class="error" id="monthly-rent-error"></p>
           </div>
         </div>
+
+        <section class="split" aria-labelledby="loan-title">
+          <h3 id="loan-title" data-i18n="loanTitle">Deposit loan</h3>
+          <p class="loan-note" id="loan-note" data-i18n="loanNote">Each option borrows up to its deposit.</p>
+          <div class="loan-fields">
+            <div>
+              <label for="loan-amount"><span data-i18n="loanAmount">Loan amount</span> <span class="sr-only" data-i18n="wonUnit">in won</span></label>
+              <div class="field stepper-field">
+                <span aria-hidden="true">₩</span>
+                <input id="loan-amount" name="loanAmount" type="text" inputmode="numeric" value="0"
+                       autocomplete="off" spellcheck="false" aria-describedby="loan-amount-error loan-note">
+                <div class="stepper">
+                  <button type="button" data-step="1" aria-controls="loan-amount" aria-label="Increase loan amount by 10,000,000 won"
+                          data-i18n="increaseLoanAmount" data-i18n-attribute="aria-label">▴</button>
+                  <button type="button" data-step="-1" aria-controls="loan-amount" aria-label="Decrease loan amount by 10,000,000 won"
+                          data-i18n="decreaseLoanAmount" data-i18n-attribute="aria-label">▾</button>
+                </div>
+              </div>
+              <p class="error" id="loan-amount-error"></p>
+            </div>
+            <div>
+              <label for="loan-rate" data-i18n="loanRate">Annual rate</label>
+              <div class="field stepper-field">
+                <input id="loan-rate" name="loanRate" type="number" min="0" step="any" inputmode="decimal"
+                       autocomplete="off" spellcheck="false" aria-describedby="loan-rate-error loan-rate-unit">
+                <span aria-hidden="true">%</span>
+                <span id="loan-rate-unit" class="sr-only" data-i18n="loanRateHelp">Annual loan interest rate as a percentage.</span>
+                <div class="stepper">
+                  <button type="button" data-step="1" aria-controls="loan-rate" aria-label="Increase loan rate by 0.1 percentage points"
+                          data-i18n="increaseLoanRate" data-i18n-attribute="aria-label">▴</button>
+                  <button type="button" data-step="-1" aria-controls="loan-rate" aria-label="Decrease loan rate by 0.1 percentage points"
+                          data-i18n="decreaseLoanRate" data-i18n-attribute="aria-label">▾</button>
+                </div>
+              </div>
+              <p class="error" id="loan-rate-error"></p>
+            </div>
+          </div>
+          <div class="loan-interest-fields">
+            <div class="return-field">
+              <label for="jeonse-loan-interest" data-i18n="jeonseLoanInterest">Jeonse monthly interest</label>
+              <output id="jeonse-loan-interest" class="field" for="jeonse-deposit loan-amount loan-rate">—</output>
+            </div>
+            <div class="return-field">
+              <label for="wolse-loan-interest" data-i18n="wolseLoanInterest">Wolse monthly interest</label>
+              <output id="wolse-loan-interest" class="field" for="wolse-deposit loan-amount loan-rate">—</output>
+            </div>
+          </div>
+        </section>
       </form>
 
       <section class="panel comparison" aria-labelledby="comparison-title">
@@ -168,7 +175,7 @@
               </dd>
             </div>
             <div class="cost-row">
-              <dt><span class="wolse" data-i18n="wolse">Wolse</span> <span class="cost-description" data-i18n="rentAndInterest">Rent + forgone interest</span></dt>
+              <dt><span class="wolse" data-i18n="wolse">Wolse</span> <span id="wolse-cost-description" class="cost-description" data-i18n="rentAndInterest">Rent + forgone interest</span></dt>
               <dd>
                 <span id="wolse-cost">—</span>
                 <span class="cost-track" aria-hidden="true"><span id="wolse-bar"></span></span>
@@ -180,7 +187,7 @@
           <summary data-i18n="methodTitle">How are the costs calculated?</summary>
           <div class="method-content">
             <p data-i18n="methodDeposits">Both deposits are assumed to be returned in full. The monthly return in the Jeonse row shows what its full deposit could earn in savings.</p>
-            <p data-i18n="methodCosts">Jeonse costs the interest your cash contribution could have earned plus any loan interest. Wolse costs the interest its deposit could have earned plus the monthly rent you select.</p>
+            <p data-i18n="methodCosts">Both options include the interest your cash contribution could have earned plus any loan interest. Wolse also includes the monthly rent you select.</p>
             <p data-i18n="methodInterest">The calculator divides the savings APY and annual loan rate by 12 to estimate monthly interest. It assumes an interest-only loan with a constant balance and rounds each monthly cost to whole won.</p>
           </div>
         </details>
