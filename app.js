@@ -1,5 +1,5 @@
 import { compareLeases, monthlyAmount, parseApy, parseDeposit, parseWon } from "./calculator.js?v=3";
-import { chooseLanguage, translations } from "./translations.js?v=1";
+import { chooseLanguage, translations } from "./translations.js?v=2";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
@@ -24,9 +24,6 @@ const wolseDepositDown = form.querySelector('button[aria-controls="wolse-deposit
 const exampleSavingsRate = parseApy(annualReturn.defaultValue);
 const rentStep = BigInt(document.getElementById("monthly-rent-slider").step);
 const calculator = document.querySelector(".calculator");
-const palette = getComputedStyle(calculator);
-const jeonseColor = palette.getPropertyValue("--jeonse-rgb").split(",").map(Number);
-const wolseColor = palette.getPropertyValue("--wolse-rgb").split(",").map(Number);
 const won = new Intl.NumberFormat(locale, { style: "currency", currency: "KRW" });
 const digits = new Intl.NumberFormat(locale);
 
@@ -61,7 +58,7 @@ function showError(input, invalid, message) {
 
 function showVerdict(jeonseCost, wolseCost) {
   if (jeonseCost === null || wolseCost === null) {
-    calculator.style.removeProperty("--indicator-color");
+    delete calculator.dataset.verdict;
     setText("verdict-label", messages.invalidInputs);
     setText("savings", "—");
     setText("period", "");
@@ -69,24 +66,18 @@ function showVerdict(jeonseCost, wolseCost) {
   }
 
   const difference = wolseCost - jeonseCost;
-  const higherCost = difference > 0n ? wolseCost : jeonseCost;
-  const relativeSaving = higherCost === 0n ? 0 : Number(difference * 10000n / higherCost) / 10000;
-  // Make modest savings more visible while keeping the exact midpoint at a tie.
-  const colorBias = Math.sign(relativeSaving) * Math.sqrt(Math.abs(relativeSaving));
-  const jeonseWeight = (1 + colorBias) / 2;
-  const channels = jeonseColor.map((jeonse, i) =>
-    Math.round(wolseColor[i] + (jeonse - wolseColor[i]) * jeonseWeight));
-  calculator.style.setProperty("--indicator-color", "rgb(" + channels.join(", ") + ")");
-
   if (difference === 0n) {
+    calculator.dataset.verdict = "tie";
     setText("verdict-label", messages.tie);
     setText("savings", formatWon(0n));
     setText("period", messages.monthlyDifference);
     return;
   }
 
-  setText("verdict-label", difference > 0n ? messages.jeonseSaves : messages.wolseSaves);
-  setText("savings", formatWon(difference > 0n ? difference : -difference));
+  const jeonseCheaper = difference > 0n;
+  calculator.dataset.verdict = jeonseCheaper ? "jeonse" : "wolse";
+  setText("verdict-label", jeonseCheaper ? messages.jeonseSaves : messages.wolseSaves);
+  setText("savings", formatWon(jeonseCheaper ? difference : -difference));
   setText("period", messages.perMonth);
 }
 
