@@ -49,9 +49,10 @@ function showVerdict(jeonseCost, wolseCost) {
 
   const difference = wolseCost - jeonseCost;
   const higherCost = difference > 0n ? wolseCost : jeonseCost;
-  // A tie gives each color half the weight. A free option gets its full color.
   const relativeSaving = higherCost === 0n ? 0 : Number(difference * 10000n / higherCost) / 10000;
-  const jeonseWeight = (1 + relativeSaving) / 2;
+  // Make modest savings more visible while keeping the exact midpoint at a tie.
+  const colorBias = Math.sign(relativeSaving) * Math.sqrt(Math.abs(relativeSaving));
+  const jeonseWeight = (1 + colorBias) / 2;
   const channels = jeonseColor.map((jeonse, i) =>
     Math.round(wolseColor[i] + (jeonse - wolseColor[i]) * jeonseWeight));
   calculator.style.setProperty("--indicator-color", "rgb(" + channels.join(", ") + ")");

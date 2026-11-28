@@ -6,8 +6,8 @@
   --muted: #50635e;
   --line: #d7e1db;
   --forest: #173e36;
-  --jeonse-rgb: 21, 90, 159;
-  --wolse-rgb: 159, 90, 21;
+  --jeonse-rgb: 0, 113, 188;
+  --wolse-rgb: 188, 75, 0;
   --jeonse-color: rgb(var(--jeonse-rgb));
   --wolse-color: rgb(var(--wolse-rgb));
 }
