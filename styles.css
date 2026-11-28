@@ -117,15 +117,8 @@ h3 { font-size: 1.06rem; }
   align-items: baseline;
   gap: .625rem;
 }
-.rent-credit {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: .625rem;
-  margin-top: .25rem;
-}
-.lease-financing label, .rent-credit label { color: var(--muted); font-size: .85rem; font-weight: 550; }
-.lease-financing dd, .rent-credit output {
+.lease-financing label { color: var(--muted); font-size: .85rem; font-weight: 550; }
+.lease-financing dd {
   overflow-wrap: anywhere;
   text-align: right;
   color: var(--forest);

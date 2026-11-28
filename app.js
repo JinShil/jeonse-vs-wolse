@@ -2,7 +2,7 @@ import {
   afterTaxSavingsRate, breakEvenDeposit, breakEvenRent, compareLeases, monthlyAmount, parseApy,
   parseDeposit, parseRate, parseTaxRate, parseWon,
 } from "./calculator.js?v=11";
-import { chooseLanguage, translations } from "./translations.js?v=16";
+import { chooseLanguage, translations } from "./translations.js?v=17";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
@@ -80,7 +80,7 @@ function readBrokerageRate(input) {
   return parseRate(input.value);
 }
 
-function showBrokerageFee(lease, input, rate, { brokerage, brokeragePerMonth }) {
+function showBrokerageFee(lease, input, rate, brokerage) {
   const usesCustomRate = customBrokerageRateInputs.has(input);
   const maxRate = brokerage === null ? "" : formatRate(brokerage.maxRateTenths);
   input.max = maxRate;
@@ -97,9 +97,6 @@ function showBrokerageFee(lease, input, rate, { brokerage, brokeragePerMonth }) 
   setText(input.id + "-limit", limit);
   showError(input, rate === null, messages.brokerageRateError);
   setText(`${lease}-brokerage-fee`, formatWon(rate === null ? null : (brokerage?.fee ?? null)));
-  setText(`${lease}-brokerage-monthly`, brokeragePerMonth === null
-    ? ""
-    : messages.brokeragePerMonth.replace("{amount}", formatWon(brokeragePerMonth)));
 }
 
 function showVerdict(jeonseCost, wolseCost) {
@@ -186,17 +183,19 @@ function updateComparison() {
   monthlyRentDown.setAttribute("aria-disabled", String(rent === null || rent < rentButtonStep));
   syncWolseDeposit(wolseAmount, amount);
   syncMonthlyRent(rent, rentSliderMaximum(amount, savingsRate));
-  showBrokerageFee("jeonse", jeonseBrokerageRate, financing.jeonseBrokerageRate, result.jeonse);
-  showBrokerageFee("wolse", wolseBrokerageRate, financing.wolseBrokerageRate, result.wolse);
+  showBrokerageFee("jeonse", jeonseBrokerageRate, financing.jeonseBrokerageRate, result.jeonse.brokerage);
+  showBrokerageFee("wolse", wolseBrokerageRate, financing.wolseBrokerageRate, result.wolse.brokerage);
 
   const netSavingsRate = afterTaxSavingsRate(savingsRate, financing.withholdingRate);
   setText("jeonse-monthly-return", formatWon(monthlyAmount(amount, netSavingsRate)));
+  setText("jeonse-rent-credit", formatWon(0n));
   setText("wolse-rent-credit", formatWon(result.wolse.rentCredit));
   for (const [lease, financing] of [["jeonse", result.jeonse], ["wolse", result.wolse]]) {
     setText(`${lease}-loan-principal`, formatWon(financing.loanNeeded));
     setText(`${lease}-loan-interest`, formatWon(financing.loanInterest));
     setText(`${lease}-investable-cash`, formatWon(financing.investableCash));
     setText(`${lease}-investment-interest`, formatWon(financing.investmentInterest));
+    setText(`${lease}-brokerage-monthly`, formatWon(financing.brokeragePerMonth));
   }
   setText("jeonse-cost", formatWon(result.jeonseCost));
   setText("wolse-cost", formatWon(result.wolseCost));

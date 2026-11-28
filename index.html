@@ -8,8 +8,8 @@
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=26">
-  <script type="module" src="./app.js?v=26"></script>
+  <link rel="stylesheet" href="./styles.css?v=27">
+  <script type="module" src="./app.js?v=27"></script>
 </head>
 <body>
   <main class="page">
@@ -109,8 +109,7 @@
             </div>
             <div class="return-field">
               <label for="jeonse-brokerage-fee" data-i18n="brokerageFee">Brokerage fee</label>
-              <output id="jeonse-brokerage-fee" class="field" for="jeonse-deposit jeonse-brokerage-rate" aria-describedby="jeonse-brokerage-monthly">—</output>
-              <p class="brokerage-limit" id="jeonse-brokerage-monthly"></p>
+              <output id="jeonse-brokerage-fee" class="field" for="jeonse-deposit jeonse-brokerage-rate">—</output>
             </div>
           </div>
           <dl class="lease-financing">
@@ -129,6 +128,14 @@
             <div>
               <dt><label for="jeonse-investment-interest" data-i18n="monthlyInvestmentInterest">Monthly interest after tax</label></dt>
               <dd><output id="jeonse-investment-interest" for="jeonse-deposit cash-available annual-return withholding-rate" aria-live="off">—</output></dd>
+            </div>
+            <div>
+              <dt><label for="jeonse-rent-credit" data-i18n="monthlyRentCredit">Est. monthly rent credit</label></dt>
+              <dd><output id="jeonse-rent-credit" aria-live="off">—</output></dd>
+            </div>
+            <div>
+              <dt><label for="jeonse-brokerage-monthly" data-i18n="monthlyBrokerageFee">Monthly brokerage fee</label></dt>
+              <dd><output id="jeonse-brokerage-monthly" for="jeonse-deposit jeonse-brokerage-rate lease-months" aria-live="off">—</output></dd>
             </div>
           </dl>
         </section>
@@ -190,10 +197,6 @@
             </div>
             <p class="error" id="monthly-rent-error"></p>
             <p class="break-even-status" id="monthly-rent-break-even-status" role="status"></p>
-            <div class="rent-credit">
-              <label for="wolse-rent-credit" data-i18n="monthlyRentCredit">Est. monthly rent credit</label>
-              <output id="wolse-rent-credit" for="monthly-rent rent-credit-rate" aria-live="off">—</output>
-            </div>
           </div>
           <div class="brokerage-fields" role="group" aria-label="Wolse brokerage" data-i18n="wolseBrokerage" data-i18n-attribute="aria-label">
             <div>
@@ -208,8 +211,7 @@
             </div>
             <div class="return-field">
               <label for="wolse-brokerage-fee" data-i18n="brokerageFee">Brokerage fee</label>
-              <output id="wolse-brokerage-fee" class="field" for="wolse-deposit monthly-rent wolse-brokerage-rate" aria-describedby="wolse-brokerage-monthly">—</output>
-              <p class="brokerage-limit" id="wolse-brokerage-monthly"></p>
+              <output id="wolse-brokerage-fee" class="field" for="wolse-deposit monthly-rent wolse-brokerage-rate">—</output>
             </div>
           </div>
           <dl class="lease-financing">
@@ -228,6 +230,14 @@
             <div>
               <dt><label for="wolse-investment-interest" data-i18n="monthlyInvestmentInterest">Monthly interest after tax</label></dt>
               <dd><output id="wolse-investment-interest" for="wolse-deposit cash-available annual-return withholding-rate" aria-live="off">—</output></dd>
+            </div>
+            <div>
+              <dt><label for="wolse-rent-credit" data-i18n="monthlyRentCredit">Est. monthly rent credit</label></dt>
+              <dd><output id="wolse-rent-credit" for="monthly-rent rent-credit-rate" aria-live="off">—</output></dd>
+            </div>
+            <div>
+              <dt><label for="wolse-brokerage-monthly" data-i18n="monthlyBrokerageFee">Monthly brokerage fee</label></dt>
+              <dd><output id="wolse-brokerage-monthly" for="wolse-deposit monthly-rent wolse-brokerage-rate lease-months" aria-live="off">—</output></dd>
             </div>
           </dl>
         </section>
