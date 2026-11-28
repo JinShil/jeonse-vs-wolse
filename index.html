@@ -8,8 +8,8 @@
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=28">
-  <script type="module" src="./app.js?v=28"></script>
+  <link rel="stylesheet" href="./styles.css?v=29">
+  <script type="module" src="./app.js?v=29"></script>
 </head>
 <body>
   <main class="page">
@@ -78,16 +78,10 @@
           <div class="deposit-fields">
             <div>
               <label for="jeonse-deposit"><span data-i18n="jeonseDeposit">Jeonse deposit</span> <span class="sr-only" data-i18n="wonUnit">in won</span></label>
-              <div class="field stepper-field">
+              <div class="field" data-stepper="JeonseDeposit" data-step="10000000" data-min="1">
                 <span aria-hidden="true">₩</span>
                 <input id="jeonse-deposit" name="deposit" type="text" inputmode="numeric" value="500,000,000"
                        autocomplete="off" spellcheck="false" aria-describedby="jeonse-deposit-error">
-                <div class="stepper">
-                  <button type="button" data-step="1" aria-controls="jeonse-deposit" aria-label="Increase Jeonse deposit by 10,000,000 won"
-                          data-i18n="increaseJeonseDeposit" data-i18n-attribute="aria-label">▴</button>
-                  <button type="button" data-step="-1" aria-controls="jeonse-deposit" aria-label="Decrease Jeonse deposit by 10,000,000 won"
-                          data-i18n="decreaseJeonseDeposit" data-i18n-attribute="aria-label">▾</button>
-                </div>
               </div>
               <p class="error" id="jeonse-deposit-error"></p>
             </div>
@@ -99,7 +93,7 @@
           <div class="brokerage-fields" role="group" aria-label="Jeonse brokerage" data-i18n="jeonseBrokerage" data-i18n-attribute="aria-label">
             <div>
               <label for="jeonse-brokerage-rate" data-i18n="brokerageRate">Brokerage rate</label>
-              <div class="field">
+              <div class="field" data-stepper="JeonseBrokerageRate">
                 <input id="jeonse-brokerage-rate" name="jeonseBrokerageRate" type="number" min="0" step="0.01" inputmode="decimal"
                        autocomplete="off" aria-describedby="jeonse-brokerage-rate-limit jeonse-brokerage-rate-error">
                 <span aria-hidden="true">%</span>
@@ -110,10 +104,11 @@
             <div class="brokerage-details">
               <div>
                 <label for="jeonse-lease-months" data-i18n="leaseTerm">Lease term</label>
-                <div class="field">
+                <div class="field" data-stepper="JeonseLeaseTerm">
                   <input id="jeonse-lease-months" name="jeonseLeaseMonths" type="number" min="1" step="1" inputmode="numeric"
                          value="24" autocomplete="off" aria-describedby="jeonse-lease-months-unit jeonse-lease-months-error">
-                  <span id="jeonse-lease-months-unit" data-i18n="monthsUnit">months</span>
+                  <span aria-hidden="true" data-i18n="monthsUnitShort">mo.</span>
+                  <span id="jeonse-lease-months-unit" class="sr-only" data-i18n="monthsUnit">months</span>
                 </div>
                 <p class="error" id="jeonse-lease-months-error"></p>
               </div>
@@ -156,17 +151,11 @@
           <div class="amount-slider">
             <div class="slider-heading">
               <label for="wolse-deposit-slider" data-i18n="wolseDeposit">Wolse deposit</label>
-              <div class="field slider-amount stepper-field">
+              <div class="field slider-amount" data-stepper="WolseDeposit" data-step="10000000">
                 <span aria-hidden="true">₩</span>
                 <input id="wolse-deposit" name="wolseDeposit" type="text" inputmode="numeric" value="150,000,000"
                        autocomplete="off" spellcheck="false" aria-label="Exact Wolse deposit in won" aria-describedby="wolse-deposit-error"
                        data-i18n="exactWolseDeposit" data-i18n-attribute="aria-label">
-                <div class="stepper">
-                  <button type="button" data-step="1" aria-controls="wolse-deposit" aria-label="Increase Wolse deposit by 10,000,000 won"
-                          data-i18n="increaseWolseDeposit" data-i18n-attribute="aria-label">▴</button>
-                  <button type="button" data-step="-1" aria-controls="wolse-deposit" aria-label="Decrease Wolse deposit by 10,000,000 won"
-                          data-i18n="decreaseWolseDeposit" data-i18n-attribute="aria-label">▾</button>
-                </div>
               </div>
             </div>
             <input id="wolse-deposit-slider" type="range" min="0" max="500000000" step="1000000" value="150000000" aria-valuetext="₩150,000,000">
@@ -184,17 +173,11 @@
           <div class="amount-slider">
             <div class="slider-heading">
               <label for="monthly-rent-slider" data-i18n="monthlyRent">Monthly rent</label>
-              <div class="field slider-amount stepper-field">
+              <div class="field slider-amount" data-stepper="MonthlyRent" data-step="100000">
                 <span aria-hidden="true">₩</span>
                 <input id="monthly-rent" name="monthlyRent" type="text" inputmode="numeric" value="750,000"
                        autocomplete="off" spellcheck="false" aria-label="Exact monthly rent in won" aria-describedby="monthly-rent-error"
                        data-i18n="exactMonthlyRent" data-i18n-attribute="aria-label">
-                <div class="stepper">
-                  <button type="button" data-step="1" aria-controls="monthly-rent" aria-label="Increase monthly rent by 100,000 won"
-                          data-i18n="increaseMonthlyRent" data-i18n-attribute="aria-label">▴</button>
-                  <button type="button" data-step="-1" aria-controls="monthly-rent" aria-label="Decrease monthly rent by 100,000 won"
-                          data-i18n="decreaseMonthlyRent" data-i18n-attribute="aria-label">▾</button>
-                </div>
               </div>
             </div>
             <input id="monthly-rent-slider" type="range" min="0" max="2920000" step="10000" value="750000" aria-valuetext="₩750,000">
@@ -212,7 +195,7 @@
           <div class="brokerage-fields" role="group" aria-label="Wolse brokerage" data-i18n="wolseBrokerage" data-i18n-attribute="aria-label">
             <div>
               <label for="wolse-brokerage-rate" data-i18n="brokerageRate">Brokerage rate</label>
-              <div class="field">
+              <div class="field" data-stepper="WolseBrokerageRate">
                 <input id="wolse-brokerage-rate" name="wolseBrokerageRate" type="number" min="0" step="0.01" inputmode="decimal"
                        autocomplete="off" aria-describedby="wolse-brokerage-rate-limit wolse-brokerage-rate-error">
                 <span aria-hidden="true">%</span>
@@ -223,10 +206,11 @@
             <div class="brokerage-details">
               <div>
                 <label for="wolse-lease-months" data-i18n="leaseTerm">Lease term</label>
-                <div class="field">
+                <div class="field" data-stepper="WolseLeaseTerm">
                   <input id="wolse-lease-months" name="wolseLeaseMonths" type="number" min="1" step="1" inputmode="numeric"
                          value="24" autocomplete="off" aria-describedby="wolse-lease-months-unit wolse-lease-months-error">
-                  <span id="wolse-lease-months-unit" data-i18n="monthsUnit">months</span>
+                  <span aria-hidden="true" data-i18n="monthsUnitShort">mo.</span>
+                  <span id="wolse-lease-months-unit" class="sr-only" data-i18n="monthsUnit">months</span>
                 </div>
                 <p class="error" id="wolse-lease-months-error"></p>
               </div>
@@ -272,49 +256,31 @@
           <div class="financial-fields">
             <div>
               <label for="cash-available"><span data-i18n="cashAvailable">Available cash</span> <span class="sr-only" data-i18n="wonUnit">in won</span></label>
-              <div class="field stepper-field">
+              <div class="field" data-stepper="CashAvailable" data-step="10000000">
                 <span aria-hidden="true">₩</span>
                 <input id="cash-available" name="cashAvailable" type="text" inputmode="numeric" value="300,000,000"
                        autocomplete="off" spellcheck="false" aria-describedby="cash-available-error financing-note">
-                <div class="stepper">
-                  <button type="button" data-step="1" aria-controls="cash-available" aria-label="Increase available cash by 10,000,000 won"
-                          data-i18n="increaseCashAvailable" data-i18n-attribute="aria-label">▴</button>
-                  <button type="button" data-step="-1" aria-controls="cash-available" aria-label="Decrease available cash by 10,000,000 won"
-                          data-i18n="decreaseCashAvailable" data-i18n-attribute="aria-label">▾</button>
-                </div>
               </div>
               <p class="error" id="cash-available-error"></p>
             </div>
             <div class="financial-rates">
               <div>
                 <label for="loan-rate" data-i18n="loanRate">Annual loan rate</label>
-                <div class="field stepper-field">
+                <div class="field" data-stepper="LoanRate" data-step="0.1">
                   <input id="loan-rate" name="loanRate" type="number" min="0" step="any" inputmode="decimal" value="5"
                          autocomplete="off" spellcheck="false" aria-describedby="loan-rate-error loan-rate-unit">
                   <span aria-hidden="true">%</span>
                   <span id="loan-rate-unit" class="sr-only" data-i18n="loanRateHelp">Annual loan interest rate as a percentage.</span>
-                  <div class="stepper">
-                    <button type="button" data-step="1" aria-controls="loan-rate" aria-label="Increase loan rate by 0.1 percentage points"
-                            data-i18n="increaseLoanRate" data-i18n-attribute="aria-label">▴</button>
-                    <button type="button" data-step="-1" aria-controls="loan-rate" aria-label="Decrease loan rate by 0.1 percentage points"
-                            data-i18n="decreaseLoanRate" data-i18n-attribute="aria-label">▾</button>
-                  </div>
                 </div>
                 <p class="error" id="loan-rate-error"></p>
               </div>
               <div>
                 <label for="annual-return" data-i18n="apy">Savings APY</label>
-                <div class="field stepper-field">
+                <div class="field" data-stepper="Apy">
                   <input id="annual-return" name="annualReturn" type="number" min="0" step="0.1" inputmode="decimal" value="3.5"
                          autocomplete="off" spellcheck="false" aria-describedby="annual-return-error annual-return-unit">
                   <span aria-hidden="true">%</span>
                   <span id="annual-return-unit" class="sr-only" data-i18n="apyHelp">Annual percentage yield on your savings before tax, rounded to one decimal place.</span>
-                  <div class="stepper">
-                    <button type="button" data-step="1" aria-controls="annual-return" aria-label="Increase APY by 0.1 percentage points"
-                            data-i18n="increaseApy" data-i18n-attribute="aria-label">▴</button>
-                    <button type="button" data-step="-1" aria-controls="annual-return" aria-label="Decrease APY by 0.1 percentage points"
-                            data-i18n="decreaseApy" data-i18n-attribute="aria-label">▾</button>
-                  </div>
                 </div>
                 <p class="error" id="annual-return-error"></p>
               </div>
@@ -322,7 +288,7 @@
             <div class="financial-rates tax-rates">
               <div>
                 <label for="withholding-rate" data-i18n="withholdingRate">Interest withholding</label>
-                <div class="field">
+                <div class="field" data-stepper="WithholdingRate">
                   <input id="withholding-rate" name="withholdingRate" type="number" min="0" max="100" step="0.1" inputmode="decimal"
                          value="15.4" autocomplete="off" aria-describedby="withholding-rate-error">
                   <span aria-hidden="true">%</span>
@@ -331,7 +297,7 @@
               </div>
               <div>
                 <label for="rent-credit-rate" data-i18n="rentCreditRate">Rent tax credit rate</label>
-                <div class="field">
+                <div class="field" data-stepper="RentCreditRate">
                   <input id="rent-credit-rate" name="rentCreditRate" type="number" min="0" max="100" step="0.1" inputmode="decimal"
                          value="15" autocomplete="off" aria-describedby="rent-credit-rate-error rent-credit-hint">
                   <span aria-hidden="true">%</span>
@@ -344,6 +310,12 @@
         </section>
       </form>
     </div>
+    <template id="number-stepper-buttons">
+      <div class="stepper">
+        <button type="button" data-step="1">▴</button>
+        <button type="button" data-step="-1">▾</button>
+      </div>
+    </template>
     <noscript>
       <p lang="en">Enable JavaScript to calculate and compare the monthly costs.</p>
       <p lang="ko">월 비용을 계산하고 비교하려면 자바스크립트를 활성화하세요.</p>

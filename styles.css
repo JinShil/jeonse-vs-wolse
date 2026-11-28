@@ -172,7 +172,7 @@ label { display: block; font-size: .94rem; font-weight: 620; }
 .field:has([aria-invalid="true"]) { border-color: #a73024; }
 .error { margin-top: .35rem; color: #982e24; font-size: .9rem; line-height: 1.4; }
 .error:empty { display: none; }
-.stepper-field { padding-right: 0; }
+.stepper-field { gap: .25rem; padding-inline-end: 0; }
 .stepper-field input[type="number"] { appearance: textfield; }
 .stepper-field input::-webkit-inner-spin-button,
 .stepper-field input::-webkit-outer-spin-button { appearance: none; margin: 0; }

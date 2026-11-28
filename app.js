@@ -2,7 +2,8 @@ import {
   afterTaxSavingsRate, breakEvenDeposit, breakEvenRent, compareLeases, monthlyAmount, parseApy,
   parseDeposit, parseRate, parseTaxRate, parseWon,
 } from "./calculator.js?v=12";
-import { chooseLanguage, translations } from "./translations.js?v=18";
+import { formatDecimal, mountNumberStepper } from "./number-stepper.js?v=1";
+import { chooseLanguage, translations } from "./translations.js?v=19";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
@@ -31,17 +32,18 @@ const savedInputs = [...amountInputs, ...leaseTermInputs, annualReturn, loanRate
 const brokerageRateInputs = [jeonseBrokerageRate, wolseBrokerageRate];
 const customBrokerageRateInputs = new Set();
 const storageKey = "jeonse-vs-wolse:state:v1";
-const depositStep = 10_000_000n;
-const rentButtonStep = 100_000n;
-const depositDown = form.querySelector('button[aria-controls="jeonse-deposit"][data-step="-1"]');
-const cashAvailableDown = form.querySelector('button[aria-controls="cash-available"][data-step="-1"]');
-const wolseDepositDown = form.querySelector('button[aria-controls="wolse-deposit"][data-step="-1"]');
-const monthlyRentDown = form.querySelector('button[aria-controls="monthly-rent"][data-step="-1"]');
 const exampleSavingsRate = parseApy(annualReturn.defaultValue);
 const rentSliderStep = BigInt(document.getElementById("monthly-rent-slider").step);
 const calculator = document.querySelector(".calculator");
 const won = new Intl.NumberFormat(locale, { style: "currency", currency: "KRW" });
 const digits = new Intl.NumberFormat(locale);
+const stepperTemplate = document.getElementById("number-stepper-buttons");
+const refreshSteppers = Array.from(form.querySelectorAll("[data-stepper]"), field => mountNumberStepper(field, {
+  template: stepperTemplate,
+  messages,
+  formatAmount: digits.format,
+  parseNumber: field.contains(annualReturn) ? parseApy : undefined,
+}));
 let activeEdit = null;
 
 function setText(id, text) {
@@ -51,12 +53,6 @@ function setText(id, text) {
 
 function formatWon(amount) {
   return amount === null ? "—" : won.format(amount);
-}
-
-function formatRate(units, scale = 10n) {
-  const places = scale.toString().length - 1;
-  const fraction = (units % scale).toString().padStart(places, "0");
-  return `${units / scale}.${fraction}`;
 }
 
 function divideRoundingUp(amount, step) {
@@ -83,7 +79,7 @@ function readBrokerageRate(input) {
 
 function showBrokerageFee(lease, input, rate, brokerage) {
   const usesCustomRate = customBrokerageRateInputs.has(input);
-  const maxRate = brokerage === null ? "" : formatRate(brokerage.maxRateTenths);
+  const maxRate = brokerage === null ? "" : formatDecimal(brokerage.maxRateTenths, 10n);
   input.max = maxRate;
   if (!usesCustomRate && input.value !== maxRate) input.value = maxRate;
 
@@ -181,14 +177,11 @@ function updateComparison() {
   showError(rentCreditRate, financing.rentCreditRate === null, messages.taxRateError);
   showError(wolseDeposit, wolseAmount === null, messages.wolseDepositError);
   showError(monthlyRent, rent === null, messages.rentError);
-  depositDown.setAttribute("aria-disabled", String(amount === null || amount <= depositStep));
-  cashAvailableDown.setAttribute("aria-disabled", String(availableCash === null || availableCash < depositStep));
-  wolseDepositDown.setAttribute("aria-disabled", String(wolseAmount === null || wolseAmount < depositStep));
-  monthlyRentDown.setAttribute("aria-disabled", String(rent === null || rent < rentButtonStep));
   syncWolseDeposit(wolseAmount, amount);
   syncMonthlyRent(rent, rentSliderMaximum(amount, savingsRate));
   showBrokerageFee("jeonse", jeonseBrokerageRate, financing.jeonseBrokerageRate, result.jeonse.brokerage);
   showBrokerageFee("wolse", wolseBrokerageRate, financing.wolseBrokerageRate, result.wolse.brokerage);
+  for (const refresh of refreshSteppers) refresh();
 
   const netSavingsRate = afterTaxSavingsRate(savingsRate, financing.withholdingRate);
   setText("jeonse-monthly-return", formatWon(monthlyAmount(amount, netSavingsRate)));
@@ -265,47 +258,9 @@ function bindAmountSlider(input) {
   };
 }
 
-function stepAmount(input, direction) {
-  const amount = parseWon(input.value) ?? 0n;
-  const step = input === monthlyRent ? rentButtonStep : depositStep;
-  const next = amount + BigInt(direction) * step;
-  const minimum = input === deposit ? 1n : 0n;
-  if (next < minimum) return;
-  input.value = document.activeElement === input ? String(next) : digits.format(next);
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-}
-
-function stepRate(input, direction) {
-  const rate = input === annualReturn ? parseApy(input.value) : parseRate(input.value);
-  const enteredScale = rate?.scale ?? 1n;
-  const scale = enteredScale === 1n ? 10n : enteredScale;
-  const units = (rate?.units ?? 0n) * (scale / enteredScale);
-  const next = units + BigInt(direction) * (scale / 10n);
-  input.value = formatRate(next < 0n || input.value.startsWith("-") ? 0n : next, scale);
-  input.dispatchEvent(new Event("input", { bubbles: true }));
-}
-
-for (const [input, step] of [
-  [deposit, stepAmount],
-  [annualReturn, stepRate],
-  [cashAvailable, stepAmount],
-  [loanRate, stepRate],
-  [wolseDeposit, stepAmount],
-  [monthlyRent, stepAmount],
-]) {
-  for (const button of form.querySelectorAll(`.stepper button[aria-controls="${input.id}"]`)) {
-    button.addEventListener("click", () => step(input, button.dataset.step));
-  }
-  input.addEventListener("keydown", (event) => {
-    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
-    event.preventDefault();
-    step(input, event.key === "ArrowUp" ? 1 : -1);
-  });
-}
-
 function formatApyInput() {
   const rate = parseApy(annualReturn.value);
-  if (rate !== null) annualReturn.value = formatRate(rate.units);
+  if (rate !== null) annualReturn.value = formatDecimal(rate.units, rate.scale);
 }
 
 function formatAmountInput(input) {
