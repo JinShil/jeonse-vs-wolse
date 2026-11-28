@@ -8,6 +8,9 @@
   --forest: #173e36;
   --jeonse-color: #0071bc;
   --wolse-color: #bc4b00;
+  --layout-gap: .75rem;
+  --panel-padding: clamp(.75rem, 1.25vw, 1.125rem);
+  --field-height: 2.625rem;
 }
 
 * { box-sizing: border-box; }
@@ -18,22 +21,22 @@ input { font: inherit; }
 [hidden] { display: none !important; }
 
 .page {
-  max-width: 71rem;
+  max-width: 110rem;
   margin: auto;
-  padding: clamp(2rem, 6vw, 5.25rem) clamp(1rem, 4vw, 3rem) 3rem;
+  padding: clamp(.625rem, 1.25vw, 1.25rem);
 }
 .page:lang(ko) { word-break: keep-all; }
 
-.intro { margin-bottom: 2.1rem; }
-.title-line { display: flex; align-items: center; gap: .9rem; }
-.app-mark { flex: none; width: 2.8rem; height: 2.8rem; }
+.intro { margin-bottom: .75rem; }
+.title-line { display: flex; align-items: center; gap: .625rem; }
+.app-mark { flex: none; width: 2.375rem; height: 2.375rem; }
 .jeonse { color: var(--jeonse-color); }
 .wolse { color: var(--wolse-color); }
 
 h1 {
-  font-size: clamp(2.35rem, 5vw, 3.4rem);
+  font-size: clamp(1.875rem, 3.4vw, 2.75rem);
   font-weight: 750;
-  line-height: 1.2;
+  line-height: 1.1;
   letter-spacing: -.045em;
 }
 .versus {
@@ -47,9 +50,9 @@ h1 {
   --indicator-color: #414b52;
   --indicator-gradient: none;
   display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
-  gap: clamp(1rem, 2.5vw, 1.75rem);
+  gap: var(--layout-gap);
 }
 .calculator[data-verdict="jeonse"] { --indicator-color: var(--jeonse-color); }
 .calculator[data-verdict="wolse"] { --indicator-color: var(--wolse-color); }
@@ -59,15 +62,15 @@ h1 {
 .panel {
   background: #fff;
   border: 1px solid var(--line);
-  border-radius: 1.15rem;
+  border-radius: .85rem;
   box-shadow: 0 4px 18px rgb(24 53 41 / 4%);
 }
-.inputs { display: grid; gap: 1rem; }
-.inputs > .panel, .costs, .summary, .method { padding: clamp(1.25rem, 2.6vw, 2rem); }
+.inputs { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: var(--layout-gap); }
+.inputs > .panel, .costs, .summary, .method { padding: var(--panel-padding); }
 h2, h3 { line-height: 1.3; letter-spacing: -.025em; }
-h2 { font-size: 1.45rem; }
+h2 { font-size: 1.25rem; }
 h3 { font-size: 1.06rem; }
-.lease-title { margin-bottom: 1rem; }
+.lease-title { margin-bottom: .625rem; }
 .method-content {
   color: var(--muted);
   line-height: 1.55;
@@ -75,35 +78,35 @@ h3 { font-size: 1.06rem; }
 .deposit-fields, .financial-fields, .financial-rates {
   display: flex;
   flex-wrap: wrap;
-  gap: .75rem;
+  gap: .625rem;
 }
 .deposit-fields > div, .financial-fields > div, .financial-rates > div { flex: 1; min-width: min(100%, 7.25rem); }
 .deposit-fields > :first-child, .financial-fields > :first-child { min-width: min(100%, 11.5rem); }
 .financing-note { margin-top: .25rem; color: var(--muted); font-size: .9rem; }
-.financial-fields { margin-top: .75rem; }
-.financial-fields > .financial-rates { min-width: min(100%, 15.25rem); }
+.financial-fields { margin-top: .5rem; }
+.financial-fields > .financial-rates { min-width: min(100%, 15.125rem); }
 .financial-rates > :first-child { min-width: min(100%, 7.75rem); }
 .financial-rates > :last-child { min-width: min(100%, 6.75rem); }
 .brokerage-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: .75rem;
-  margin-top: .75rem;
+  gap: .625rem;
+  margin-top: .55rem;
 }
-.brokerage-limit { margin-top: .35rem; color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.brokerage-limit { margin-top: .2rem; color: var(--muted); font-size: .85rem; line-height: 1.4; }
 .brokerage-limit:empty { display: none; }
 .lease-financing {
   display: grid;
-  gap: .5rem;
-  margin-top: 1rem;
-  padding-top: .75rem;
+  gap: .3rem;
+  margin-top: .7rem;
+  padding-top: .5rem;
   border-top: 1px solid var(--line);
 }
 .lease-financing > div {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: baseline;
-  gap: .75rem;
+  gap: .625rem;
 }
 .lease-financing label { color: var(--muted); font-size: .85rem; font-weight: 550; }
 .lease-financing dd {
@@ -118,10 +121,10 @@ label { display: block; font-size: .94rem; font-weight: 620; }
 .field {
   display: flex;
   align-items: center;
-  gap: .45rem;
-  min-height: 3rem;
-  margin-top: .5rem;
-  padding: 0 .85rem;
+  gap: .35rem;
+  min-height: var(--field-height);
+  margin-top: .25rem;
+  padding: 0 .65rem;
   border: 1px solid #aebfb6;
   border-radius: .55rem;
   background: #fff;
@@ -131,17 +134,16 @@ label { display: block; font-size: .94rem; font-weight: 620; }
 .field input {
   width: 100%;
   min-width: 0;
-  padding: .6rem 0;
+  padding: .35rem 0;
   border: 0;
   outline: 0;
   color: inherit;
   background: transparent;
-  font-size: 1.13rem;
+  font-size: 1.06rem;
   font-weight: 550;
 }
 .return-field output {
-  min-height: calc(3rem + 2px);
-  padding: .5rem .65rem;
+  padding: .3rem .55rem;
   border-color: var(--line);
   background: #f2f6f3;
   color: var(--forest);
@@ -165,7 +167,7 @@ label { display: block; font-size: .94rem; font-weight: 620; }
   border-left: 1px solid var(--line);
 }
 .stepper button {
-  min-height: 1.5rem;
+  min-height: calc((var(--field-height) - 2px) / 2);
   padding: 0;
   border: 0;
   background: #f2f6f3;
@@ -179,13 +181,12 @@ label { display: block; font-size: .94rem; font-weight: 620; }
 .stepper button[aria-disabled="true"] { color: #778681; cursor: default; }
 .stepper button:not([aria-disabled="true"]):is(:hover, :focus-visible) { background: #e2ebe5; }
 .stepper button:focus-visible { outline-offset: -3px; }
-.amount-slider + .amount-slider { margin-top: 1.5rem; }
-.slider-heading { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-.slider-heading label { font-size: 1.03rem; }
+.amount-slider + .amount-slider { margin-top: .8rem; }
+.slider-heading { display: flex; align-items: center; justify-content: space-between; gap: .625rem; }
+.slider-heading label { font-size: .97rem; }
 .slider-heading:has(.stepper-field) { flex-wrap: wrap; }
 .slider-amount {
   width: min(55%, 10.25rem);
-  min-height: 2.4rem;
   margin: 0;
   padding-inline: .65rem;
   gap: .25rem;
@@ -197,8 +198,8 @@ input[type="range"] {
   appearance: none;
   display: block;
   width: 100%;
-  height: 2.1rem;
-  margin: .45rem 0 0;
+  height: 1.75rem;
+  margin: .1rem 0 0;
   border-radius: .4rem;
   accent-color: var(--indicator-color);
   background: transparent;
@@ -244,19 +245,19 @@ input[type="range"]::-moz-range-thumb {
 .comparison { overflow: hidden; }
 .summary { background: var(--indicator-color) var(--indicator-gradient); color: #fff; }
 .summary h2 { color: #f4f6f7; font-size: 1rem; font-weight: 550; }
-.verdict { margin-top: 1.25rem; }
-#verdict-label { display: block; margin-bottom: .2rem; font-size: 1.35rem; font-weight: 600; }
+.verdict { margin-top: .625rem; }
+#verdict-label { display: block; margin-bottom: .1rem; font-size: 1.2rem; font-weight: 600; }
 .savings {
   display: block;
-  font-size: clamp(2.35rem, 4.5vw, 3.5rem);
+  font-size: clamp(2rem, 3.7vw, 3rem);
   font-weight: 670;
-  line-height: 1.2;
+  line-height: 1.15;
   letter-spacing: -.045em;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
-.period { display: block; margin-top: .25rem; color: #f4f6f7; }
-.cost-list { display: grid; gap: 1.45rem; margin-top: 1.3rem; }
+.period { display: block; margin-top: .15rem; color: #f4f6f7; }
+.cost-list { display: grid; gap: .85rem; margin-top: .7rem; }
 .cost-row {
   position: relative;
   display: flex;
@@ -264,10 +265,10 @@ input[type="range"]::-moz-range-thumb {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: .2rem .8rem;
-  padding-bottom: .9rem;
+  padding-bottom: .65rem;
 }
 .cost-row dt { flex: 1; min-width: min(100%, 7rem); font-weight: 650; }
-.cost-description { display: block; margin-top: .18rem; font-weight: 400; }
+.cost-description { display: block; margin-top: .1rem; font-weight: 400; }
 .cost-list dd { max-width: 100%; font-size: 1.12rem; }
 .cost-track {
   position: absolute;
@@ -294,7 +295,7 @@ input[type="range"]::-moz-range-thumb {
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
-  padding: 1rem 0;
+  padding: .7rem 0;
   border-top: 1px solid var(--line);
   color: var(--forest);
   font-size: .94rem;
@@ -314,8 +315,8 @@ input[type="range"]::-moz-range-thumb {
   transform: rotate(45deg);
 }
 .method[open] summary::after { transform: rotate(225deg); }
-.method-content { padding-bottom: 1.25rem; font-size: .94rem; }
-.method-content p + p { margin-top: .65rem; }
+.method-content { padding-bottom: .85rem; font-size: .94rem; }
+.method-content p + p { margin-top: .45rem; }
 .method-content a { color: var(--forest); text-underline-offset: .15em; }
 .sr-only {
   position: absolute;
@@ -328,14 +329,29 @@ input[type="range"]::-moz-range-thumb {
   border: 0;
 }
 
-@media (max-width: 51rem) {
-  .page { max-width: 40rem; }
-  .calculator { grid-template-columns: minmax(0, 1fr); }
-  .intro { margin-bottom: 1.5rem; }
+@media (min-width: 48rem) {
+  .calculator { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); }
+}
+@media (min-width: 68rem) {
+  .calculator { grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(0, .95fr); }
+  .inputs { grid-column: span 2; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .financial-system { grid-column: 1 / -1; }
+}
+@media (min-width: 75rem) {
+  .financial-system {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.8fr);
+    align-items: center;
+    gap: var(--layout-gap);
+  }
+  .financial-fields { margin-top: 0; }
 }
 @media (max-width: 27rem) {
-  .app-mark { width: 2.4rem; height: 2.4rem; }
-  h1:lang(en) { font-size: 2rem; }
+  .app-mark { width: 2rem; height: 2rem; }
+}
+@media (pointer: coarse) {
+  :root { --field-height: 3.125rem; }
+  input[type="range"] { height: 2.1rem; }
 }
 @media (forced-colors: active) {
   input[type="range"] { appearance: auto; }
