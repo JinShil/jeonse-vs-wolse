@@ -1,5 +1,5 @@
 import { compareLeases, monthlyAmount, parseApy, parseDeposit, parseWon } from "./calculator.js?v=3";
-import { chooseLanguage, translations } from "./translations.js?v=3";
+import { chooseLanguage, translations } from "./translations.js?v=4";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
