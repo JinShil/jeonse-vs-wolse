@@ -117,10 +117,13 @@ h3 { font-size: 1.06rem; }
   gap: .75rem;
   margin-top: .75rem;
 }
+.loan-interest-fields { row-gap: .35rem; }
 .loan-interest-fields > div { display: flex; flex-direction: column; }
 .loan-interest-fields label { flex: 1; }
-.brokerage-limit { margin-top: .35rem; color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.brokerage-limit, .loan-principal { color: var(--muted); font-size: .85rem; line-height: 1.4; }
+.brokerage-limit { margin-top: .35rem; }
 .brokerage-limit:empty { display: none; }
+.loan-principal { overflow-wrap: anywhere; }
 label { display: block; font-size: .94rem; font-weight: 620; }
 .field {
   display: flex;

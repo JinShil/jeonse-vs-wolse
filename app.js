@@ -1,7 +1,7 @@
 import {
   brokerageFee, compareLeases, loanPrincipal, monthlyAmount, parseApy, parseDeposit, parseRate, parseWon,
-} from "./calculator.js?v=6";
-import { chooseLanguage, translations } from "./translations.js?v=9";
+} from "./calculator.js?v=7";
+import { chooseLanguage, translations } from "./translations.js?v=10";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
@@ -20,10 +20,10 @@ for (const element of document.querySelectorAll("[data-i18n]")) {
 
 const form = document.getElementById("lease-form");
 const {
-  deposit, annualReturn, loanAmount, loanRate, wolseDeposit, monthlyRent, jeonseBrokerageRate, wolseBrokerageRate,
+  deposit, annualReturn, cashAvailable, loanRate, wolseDeposit, monthlyRent, jeonseBrokerageRate, wolseBrokerageRate,
 } = form.elements;
 const methodDetails = document.querySelector(".method");
-const amountInputs = [deposit, loanAmount, wolseDeposit, monthlyRent];
+const amountInputs = [deposit, cashAvailable, wolseDeposit, monthlyRent];
 const savedInputs = [...amountInputs, annualReturn, loanRate];
 const brokerageRateInputs = [jeonseBrokerageRate, wolseBrokerageRate];
 const customBrokerageRateInputs = new Set();
@@ -31,7 +31,7 @@ const storageKey = "jeonse-vs-wolse:state:v1";
 const depositStep = 10_000_000n;
 const rentButtonStep = 100_000n;
 const depositDown = form.querySelector('button[aria-controls="jeonse-deposit"][data-step="-1"]');
-const loanAmountDown = form.querySelector('button[aria-controls="loan-amount"][data-step="-1"]');
+const cashAvailableDown = form.querySelector('button[aria-controls="cash-available"][data-step="-1"]');
 const wolseDepositDown = form.querySelector('button[aria-controls="wolse-deposit"][data-step="-1"]');
 const monthlyRentDown = form.querySelector('button[aria-controls="monthly-rent"][data-step="-1"]');
 const exampleSavingsRate = parseApy(annualReturn.defaultValue);
@@ -133,22 +133,22 @@ function showBars(jeonseCost, wolseCost) {
 function updateComparison() {
   const amount = parseDeposit(deposit.value);
   const savingsRate = parseApy(annualReturn.value);
-  const loanLimit = loanAmount.value.trim() === "" ? 0n : parseWon(loanAmount.value);
+  const availableCash = parseWon(cashAvailable.value);
   const borrowingRate = parseRate(loanRate.value);
   const wolseAmount = parseWon(wolseDeposit.value);
   const rent = parseWon(monthlyRent.value);
-  const jeonseBorrowed = loanPrincipal(amount, loanLimit);
-  const wolseBorrowed = loanPrincipal(wolseAmount, loanLimit);
+  const jeonseBorrowed = loanPrincipal(amount, availableCash);
+  const wolseBorrowed = loanPrincipal(wolseAmount, availableCash);
   const jeonseFinanced = jeonseBorrowed !== null && jeonseBorrowed > 0n;
   const wolseFinanced = wolseBorrowed !== null && wolseBorrowed > 0n;
   showError(deposit, amount === null, messages.jeonseDepositError);
   showError(annualReturn, savingsRate === null, messages.apyError);
-  showError(loanAmount, loanLimit === null, messages.loanAmountError);
+  showError(cashAvailable, availableCash === null, messages.cashAvailableError);
   showError(loanRate, (jeonseFinanced || wolseFinanced) && borrowingRate === null, messages.loanRateError);
   showError(wolseDeposit, wolseAmount === null, messages.wolseDepositError);
   showError(monthlyRent, rent === null, messages.rentError);
   depositDown.setAttribute("aria-disabled", String(amount === null || amount <= depositStep));
-  loanAmountDown.setAttribute("aria-disabled", String(loanLimit === null || loanLimit < depositStep));
+  cashAvailableDown.setAttribute("aria-disabled", String(availableCash === null || availableCash < depositStep));
   wolseDepositDown.setAttribute("aria-disabled", String(wolseAmount === null || wolseAmount < depositStep));
   monthlyRentDown.setAttribute("aria-disabled", String(rent === null || rent < rentButtonStep));
   syncWolseDeposit(wolseAmount, amount);
@@ -156,10 +156,11 @@ function updateComparison() {
   showBrokerageFee(jeonseBrokerageRate, "jeonse-brokerage-fee", amount);
   showBrokerageFee(wolseBrokerageRate, "wolse-brokerage-fee", wolseAmount, rent);
 
-  const result = compareLeases(amount, savingsRate, wolseAmount, rent, { amount: loanLimit, rate: borrowingRate });
+  const result = compareLeases(amount, savingsRate, wolseAmount, rent, { cashAvailable: availableCash, rate: borrowingRate });
   setText("jeonse-monthly-return", formatWon(monthlyAmount(amount, savingsRate)));
   for (const [lease, principal] of [["jeonse", jeonseBorrowed], ["wolse", wolseBorrowed]]) {
     const interest = principal === 0n ? 0n : monthlyAmount(principal, borrowingRate);
+    setText(`${lease}-loan-principal`, messages.loanPrincipal.replace("{amount}", formatWon(principal)));
     setText(`${lease}-loan-interest`, formatWon(interest));
   }
   setText("jeonse-cost-description", jeonseFinanced ? messages.financedDepositCost : messages.forgoneInterest);
@@ -235,7 +236,7 @@ function stepRate(input, direction) {
 for (const [input, step] of [
   [deposit, stepAmount],
   [annualReturn, stepRate],
-  [loanAmount, stepAmount],
+  [cashAvailable, stepAmount],
   [loanRate, stepRate],
   [wolseDeposit, stepAmount],
   [monthlyRent, stepAmount],
@@ -271,6 +272,16 @@ function restoreWidgetState() {
 
   for (const input of savedInputs) {
     if (typeof state[input.name] === "string") input.value = state[input.name];
+  }
+  if (typeof state.cashAvailable !== "string" && typeof state.loanAmount === "string") {
+    const previousLoan = state.loanAmount.trim() === "" ? 0n : parseWon(state.loanAmount);
+    const jeonse = parseDeposit(deposit.value) ?? 0n;
+    const wolse = parseWon(wolseDeposit.value) ?? 0n;
+    const largestDeposit = jeonse > wolse ? jeonse : wolse;
+    if (previousLoan !== null && largestDeposit > 0n) {
+      // Preserve the financing implied by the larger deposit in the previous calculator.
+      cashAvailable.value = String(largestDeposit > previousLoan ? largestDeposit - previousLoan : 0n);
+    }
   }
   for (const input of brokerageRateInputs) {
     if (typeof state[input.name] !== "string") continue;

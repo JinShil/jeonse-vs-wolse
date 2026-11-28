@@ -34,14 +34,14 @@ export function monthlyAmount(principal, rate) {
   return roundRatio(principal * rate.units, 1200n * rate.scale);
 }
 
-export function loanPrincipal(deposit, limit) {
-  if (deposit === 0n || limit === 0n) return 0n;
-  if (deposit === null || limit === null || limit < 0n) return null;
-  return limit > deposit ? deposit : limit;
+export function loanPrincipal(deposit, cashAvailable) {
+  if (deposit === 0n) return 0n;
+  if (deposit === null || cashAvailable === null || cashAvailable < 0n) return null;
+  return deposit > cashAvailable ? deposit - cashAvailable : 0n;
 }
 
-function monthlyDepositCost(deposit, savingsRate, { amount = 0n, rate = null }) {
-  const principal = loanPrincipal(deposit, amount);
+function monthlyDepositCost(deposit, savingsRate, { cashAvailable = deposit, rate = null }) {
+  const principal = loanPrincipal(deposit, cashAvailable);
   if (principal === 0n) return monthlyAmount(deposit, savingsRate);
   if (principal === null || rate === null) return null;
 
@@ -55,9 +55,9 @@ function monthlyDepositCost(deposit, savingsRate, { amount = 0n, rate = null }) 
   return roundRatio(cashInterest + loanInterest, 1200n * savingsRate.scale * rate.scale);
 }
 
-export function compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, loan = {}) {
-  const jeonseCost = monthlyDepositCost(jeonseDeposit, annualReturn, loan);
-  const wolseDepositCost = monthlyDepositCost(wolseDeposit, annualReturn, loan);
+export function compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, financing = {}) {
+  const jeonseCost = monthlyDepositCost(jeonseDeposit, annualReturn, financing);
+  const wolseDepositCost = monthlyDepositCost(wolseDeposit, annualReturn, financing);
   const wolseCost = wolseDepositCost === null || monthlyRent === null ? null : wolseDepositCost + monthlyRent;
   return { jeonseCost, wolseCost };
 }

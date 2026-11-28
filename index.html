@@ -7,8 +7,8 @@
   <meta name="description" content="Compare monthly Jeonse and Wolse costs using the deposits, monthly rent, and APY on your savings."
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
-  <link rel="stylesheet" href="./styles.css?v=15">
-  <script type="module" src="./app.js?v=18"></script>
+  <link rel="stylesheet" href="./styles.css?v=16">
+  <script type="module" src="./app.js?v=19"></script>
 </head>
 <body>
   <main class="page">
@@ -140,22 +140,22 @@
 
         <section class="split" aria-labelledby="loan-title">
           <h3 id="loan-title" data-i18n="loanTitle">Deposit loan</h3>
-          <p class="loan-note" id="loan-note" data-i18n="loanNote">Each option borrows up to its deposit.</p>
+          <p class="loan-note" id="loan-note" data-i18n="loanNote">Each option uses your available cash first and borrows the rest.</p>
           <div class="loan-fields">
             <div>
-              <label for="loan-amount"><span data-i18n="loanAmount">Loan amount</span> <span class="sr-only" data-i18n="wonUnit">in won</span></label>
+              <label for="cash-available"><span data-i18n="cashAvailable">Cash for deposit</span> <span class="sr-only" data-i18n="wonUnit">in won</span></label>
               <div class="field stepper-field">
                 <span aria-hidden="true">₩</span>
-                <input id="loan-amount" name="loanAmount" type="text" inputmode="numeric" value="200,000,000"
-                       autocomplete="off" spellcheck="false" aria-describedby="loan-amount-error loan-note">
+                <input id="cash-available" name="cashAvailable" type="text" inputmode="numeric" value="300,000,000"
+                       autocomplete="off" spellcheck="false" aria-describedby="cash-available-error loan-note">
                 <div class="stepper">
-                  <button type="button" data-step="1" aria-controls="loan-amount" aria-label="Increase loan amount by 10,000,000 won"
-                          data-i18n="increaseLoanAmount" data-i18n-attribute="aria-label">▴</button>
-                  <button type="button" data-step="-1" aria-controls="loan-amount" aria-label="Decrease loan amount by 10,000,000 won"
-                          data-i18n="decreaseLoanAmount" data-i18n-attribute="aria-label">▾</button>
+                  <button type="button" data-step="1" aria-controls="cash-available" aria-label="Increase cash for deposit by 10,000,000 won"
+                          data-i18n="increaseCashAvailable" data-i18n-attribute="aria-label">▴</button>
+                  <button type="button" data-step="-1" aria-controls="cash-available" aria-label="Decrease cash for deposit by 10,000,000 won"
+                          data-i18n="decreaseCashAvailable" data-i18n-attribute="aria-label">▾</button>
                 </div>
               </div>
-              <p class="error" id="loan-amount-error"></p>
+              <p class="error" id="cash-available-error"></p>
             </div>
             <div>
               <label for="loan-rate" data-i18n="loanRate">Annual rate</label>
@@ -177,12 +177,16 @@
           <div class="loan-interest-fields">
             <div class="return-field">
               <label for="jeonse-loan-interest" data-i18n="jeonseLoanInterest">Jeonse monthly interest</label>
-              <output id="jeonse-loan-interest" class="field" for="jeonse-deposit loan-amount loan-rate">—</output>
+              <output id="jeonse-loan-interest" class="field" for="jeonse-deposit cash-available loan-rate"
+                      aria-describedby="jeonse-loan-principal">—</output>
             </div>
             <div class="return-field">
               <label for="wolse-loan-interest" data-i18n="wolseLoanInterest">Wolse monthly interest</label>
-              <output id="wolse-loan-interest" class="field" for="wolse-deposit loan-amount loan-rate">—</output>
+              <output id="wolse-loan-interest" class="field" for="wolse-deposit cash-available loan-rate"
+                      aria-describedby="wolse-loan-principal">—</output>
             </div>
+            <p class="loan-principal" id="jeonse-loan-principal"></p>
+            <p class="loan-principal" id="wolse-loan-principal"></p>
           </div>
         </section>
       </form>
