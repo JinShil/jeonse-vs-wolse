@@ -8,6 +8,8 @@ The calculator assumes that you receive both deposits back in full. The Financia
 
 The calculator saves your inputs in your browser. If you saved a loan amount in an earlier version, the calculator subtracts that amount from your larger deposit to infer your available cash, with a minimum of ₩0.
 
+For amount and rate fields, press Enter or move focus to save an edit. Press Escape to restore the value the field had when you focused it.
+
 | Amount | Calculation using annual rates as percentages |
 | --- | --- |
 | Loan needed | Deposit minus available cash, with a minimum of ₩0 |

@@ -39,6 +39,7 @@ const rentSliderStep = BigInt(document.getElementById("monthly-rent-slider").ste
 const calculator = document.querySelector(".calculator");
 const won = new Intl.NumberFormat(locale, { style: "currency", currency: "KRW" });
 const digits = new Intl.NumberFormat(locale);
+let activeEdit = null;
 
 function setText(id, text) {
   const element = document.getElementById(id);
@@ -297,9 +298,12 @@ function restoreWidgetState() {
 }
 
 function saveWidgetState() {
-  const state = Object.fromEntries(savedInputs.map(input => [input.name, input.value]));
-  for (const input of customBrokerageRateInputs) {
-    if (input.value !== "") state[input.name] = input.value;
+  const committedValue = input => activeEdit?.input === input ? activeEdit.value : input.value;
+  const state = Object.fromEntries(savedInputs.map(input => [input.name, committedValue(input)]));
+  for (const input of brokerageRateInputs) {
+    const customRate = activeEdit?.input === input ? activeEdit.customRate : customBrokerageRateInputs.has(input);
+    const value = committedValue(input);
+    if (customRate && value !== "") state[input.name] = value;
   }
   state.methodOpen = methodDetails.open;
   try {
@@ -309,22 +313,45 @@ function saveWidgetState() {
   }
 }
 
-// Select the ungrouped amount for editing and restore digit grouping on blur.
-annualReturn.addEventListener("blur", formatApyInput);
-for (const input of amountInputs) {
+for (const input of [...savedInputs, ...brokerageRateInputs]) {
+  const isAmount = amountInputs.includes(input);
+  const isBrokerageRate = brokerageRateInputs.includes(input);
+  if (isBrokerageRate) input.addEventListener("input", () => customBrokerageRateInputs.add(input));
+
   input.addEventListener("focus", () => {
+    activeEdit = { input, value: input.value, customRate: customBrokerageRateInputs.has(input) };
+    if (!isAmount) return;
     const amount = parseWon(input.value);
     if (amount === null) return;
     input.value = String(amount);
     input.select();
   });
-  input.addEventListener("blur", () => formatAmountInput(input));
-}
-for (const input of brokerageRateInputs) {
-  input.addEventListener("input", () => customBrokerageRateInputs.add(input));
+
+  input.addEventListener("keydown", (event) => {
+    if (event.isComposing || (event.key !== "Enter" && event.key !== "Escape")) return;
+    if (activeEdit?.input !== input) return;
+    event.preventDefault();
+    if (event.key === "Escape") {
+      input.value = activeEdit.value;
+      if (activeEdit.customRate) customBrokerageRateInputs.add(input);
+      else customBrokerageRateInputs.delete(input);
+    }
+    input.blur();
+  });
+
   input.addEventListener("blur", () => {
-    if (input.value === "" && !input.validity.badInput && customBrokerageRateInputs.delete(input)) {
-      updateComparison();
+    if (activeEdit?.input !== input) return;
+    const { value, customRate } = activeEdit;
+    activeEdit = null;
+
+    if (isAmount) formatAmountInput(input);
+    if (input === annualReturn) formatApyInput();
+    if (isBrokerageRate && input.value === "" && !input.validity.badInput) {
+      customBrokerageRateInputs.delete(input);
+    }
+    updateComparison();
+    if (input.value !== value || customBrokerageRateInputs.has(input) !== customRate) {
+      saveWidgetState();
     }
   });
 }
@@ -333,9 +360,9 @@ const syncMonthlyRent = bindAmountSlider(monthlyRent);
 restoreWidgetState();
 updateComparison();
 
-form.addEventListener("input", () => {
+form.addEventListener("input", (event) => {
   updateComparison();
-  saveWidgetState();
+  if (event.target !== activeEdit?.input) saveWidgetState();
 });
 form.addEventListener("submit", (event) => event.preventDefault());
 let detailsOpen = methodDetails.open;
