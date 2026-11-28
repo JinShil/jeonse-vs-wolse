@@ -104,9 +104,10 @@ h3 { font-size: 1.06rem; }
   gap: .75rem;
   margin-top: 1.6rem;
 }
-.deposit-fields > div { flex: 1 0 min(100%, 6.5rem); min-width: 0; }
-.deposit-fields > :first-child { flex-basis: min(100%, 12rem); }
-.deposit-fields > .return-field { flex-basis: min(100%, 8rem); }
+.deposit-fields > div { flex: 1 0 min(100%, 7.25rem); min-width: 0; }
+.deposit-fields > :first-child { flex-basis: min(100%, 11.5rem); }
+.deposit-fields > .return-field { flex-basis: min(100%, 7.75rem); }
+.loan-fields { margin-top: .75rem; }
 label { display: block; font-size: .94rem; font-weight: 620; }
 .field {
   display: flex;

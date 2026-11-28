@@ -1,5 +1,5 @@
-import { compareLeases, monthlyAmount, parseApy, parseDeposit, parseWon } from "./calculator.js?v=3";
-import { chooseLanguage, translations } from "./translations.js?v=6";
+import { compareLeases, monthlyAmount, parseApy, parseDeposit, parseRate, parseWon } from "./calculator.js?v=4";
+import { chooseLanguage, translations } from "./translations.js?v=7";
 
 const language = chooseLanguage(navigator.language || navigator.languages?.[0]);
 const messages = translations[language];
@@ -17,14 +17,15 @@ for (const element of document.querySelectorAll("[data-i18n]")) {
 }
 
 const form = document.getElementById("lease-form");
-const { deposit, annualReturn, wolseDeposit, monthlyRent } = form.elements;
+const { deposit, annualReturn, loanAmount, loanRate, wolseDeposit, monthlyRent } = form.elements;
 const methodDetails = document.querySelector(".method");
-const amountInputs = [deposit, wolseDeposit, monthlyRent];
-const savedInputs = [...amountInputs, annualReturn];
+const amountInputs = [deposit, loanAmount, wolseDeposit, monthlyRent];
+const savedInputs = [...amountInputs, annualReturn, loanRate];
 const storageKey = "jeonse-vs-wolse:state:v1";
 const depositStep = 10_000_000n;
 const rentButtonStep = 100_000n;
 const depositDown = form.querySelector('button[aria-controls="jeonse-deposit"][data-step="-1"]');
+const loanAmountDown = form.querySelector('button[aria-controls="loan-amount"][data-step="-1"]');
 const wolseDepositDown = form.querySelector('button[aria-controls="wolse-deposit"][data-step="-1"]');
 const monthlyRentDown = form.querySelector('button[aria-controls="monthly-rent"][data-step="-1"]');
 const exampleSavingsRate = parseApy(annualReturn.defaultValue);
@@ -42,8 +43,10 @@ function formatWon(amount) {
   return amount === null ? "—" : won.format(amount);
 }
 
-function formatApy(tenths) {
-  return `${tenths / 10n}.${tenths % 10n}`;
+function formatRate(units, scale = 10n) {
+  const places = scale.toString().length - 1;
+  const fraction = (units % scale).toString().padStart(places, "0");
+  return `${units / scale}.${fraction}`;
 }
 
 function divideRoundingUp(amount, step) {
@@ -102,22 +105,31 @@ function showBars(jeonseCost, wolseCost) {
 function updateComparison() {
   const amount = parseDeposit(deposit.value);
   const savingsRate = parseApy(annualReturn.value);
+  const borrowed = loanAmount.value.trim() === "" ? 0n : parseWon(loanAmount.value);
+  const borrowingRate = parseRate(loanRate.value);
   const wolseAmount = parseWon(wolseDeposit.value);
   const rent = parseWon(monthlyRent.value);
+  const hasLoan = borrowed !== null && borrowed > 0n;
+  const loanExceedsDeposit = hasLoan && amount !== null && borrowed > amount;
   showError(deposit, amount === null, messages.jeonseDepositError);
   showError(annualReturn, savingsRate === null, messages.apyError);
+  showError(loanAmount, borrowed === null || loanExceedsDeposit,
+    loanExceedsDeposit ? messages.loanAmountMaximumError : messages.loanAmountError);
+  showError(loanRate, hasLoan && borrowingRate === null, messages.loanRateError);
   showError(wolseDeposit, wolseAmount === null, messages.wolseDepositError);
   showError(monthlyRent, rent === null, messages.rentError);
   depositDown.setAttribute("aria-disabled", String(amount === null || amount <= depositStep));
+  loanAmountDown.setAttribute("aria-disabled", String(borrowed === null || borrowed < depositStep));
   wolseDepositDown.setAttribute("aria-disabled", String(wolseAmount === null || wolseAmount < depositStep));
   monthlyRentDown.setAttribute("aria-disabled", String(rent === null || rent < rentButtonStep));
   syncWolseDeposit(wolseAmount, amount);
   syncMonthlyRent(rent, rentSliderMaximum(amount, savingsRate));
 
-  const result = compareLeases(amount, savingsRate, wolseAmount, rent);
-  const monthlyReturn = formatWon(result.jeonseCost);
-  setText("jeonse-monthly-return", monthlyReturn);
-  setText("jeonse-cost", monthlyReturn);
+  const result = compareLeases(amount, savingsRate, wolseAmount, rent, { amount: borrowed, rate: borrowingRate });
+  setText("jeonse-monthly-return", formatWon(monthlyAmount(amount, savingsRate)));
+  setText("loan-monthly-interest", formatWon(borrowed === 0n ? 0n : monthlyAmount(borrowed, borrowingRate)));
+  setText("jeonse-cost-description", hasLoan ? messages.jeonseLoanCost : messages.forgoneInterest);
+  setText("jeonse-cost", formatWon(result.jeonseCost));
   setText("wolse-cost", formatWon(result.wolseCost));
   showBars(result.jeonseCost, result.wolseCost);
   showVerdict(result.jeonseCost, result.wolseCost);
@@ -176,15 +188,20 @@ function stepAmount(input, direction) {
 }
 
 function stepRate(input, direction) {
-  const tenths = parseApy(input.value)?.units ?? 0n;
-  const next = tenths + BigInt(direction);
-  input.value = formatApy(next < 0n || input.value.startsWith("-") ? 0n : next);
+  const rate = input === annualReturn ? parseApy(input.value) : parseRate(input.value);
+  const enteredScale = rate?.scale ?? 1n;
+  const scale = enteredScale === 1n ? 10n : enteredScale;
+  const units = (rate?.units ?? 0n) * (scale / enteredScale);
+  const next = units + BigInt(direction) * (scale / 10n);
+  input.value = formatRate(next < 0n || input.value.startsWith("-") ? 0n : next, scale);
   input.dispatchEvent(new Event("input", { bubbles: true }));
 }
 
 for (const [input, step] of [
   [deposit, stepAmount],
   [annualReturn, stepRate],
+  [loanAmount, stepAmount],
+  [loanRate, stepRate],
   [wolseDeposit, stepAmount],
   [monthlyRent, stepAmount],
 ]) {
@@ -200,7 +217,7 @@ for (const [input, step] of [
 
 function formatApyInput() {
   const rate = parseApy(annualReturn.value);
-  if (rate !== null) annualReturn.value = formatApy(rate.units);
+  if (rate !== null) annualReturn.value = formatRate(rate.units);
 }
 
 function formatAmountInput(input) {

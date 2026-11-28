@@ -34,8 +34,22 @@ export function monthlyAmount(principal, rate) {
   return roundRatio(principal * rate.units, 1200n * rate.scale);
 }
 
-export function compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent) {
-  const jeonseCost = monthlyAmount(jeonseDeposit, annualReturn);
+function monthlyJeonseCost(deposit, savingsRate, { amount = 0n, rate = null }) {
+  if (amount === 0n) return monthlyAmount(deposit, savingsRate);
+  if (deposit === null || amount === null || amount < 0n || amount > deposit || rate === null) return null;
+
+  const cash = deposit - amount;
+  if (cash === 0n) return monthlyAmount(amount, rate);
+  if (savingsRate === null) return null;
+
+  // Put the two interest amounts over a common denominator and round their sum once.
+  const cashInterest = cash * savingsRate.units * rate.scale;
+  const loanInterest = amount * rate.units * savingsRate.scale;
+  return roundRatio(cashInterest + loanInterest, 1200n * savingsRate.scale * rate.scale);
+}
+
+export function compareLeases(jeonseDeposit, annualReturn, wolseDeposit, monthlyRent, loan = {}) {
+  const jeonseCost = monthlyJeonseCost(jeonseDeposit, annualReturn, loan);
   const wolseInterest = monthlyAmount(wolseDeposit, annualReturn);
   const wolseCost = wolseInterest === null || monthlyRent === null ? null : wolseInterest + monthlyRent;
   return { jeonseCost, wolseCost };
