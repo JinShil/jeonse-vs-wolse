@@ -88,13 +88,6 @@ h3 { font-size: 1.06rem; }
 .financial-rates > :first-child { min-width: min(100%, 7.75rem); }
 .financial-rates > div:nth-child(2) { min-width: min(100%, 6.75rem); }
 .financial-fields > .tax-rates { min-width: min(100%, 20rem); }
-.tax-credit-hint {
-  flex: 0 0 100%;
-  margin-top: -.35rem;
-  color: var(--muted);
-  font-size: .85rem;
-  line-height: 1.4;
-}
 .brokerage-fields {
   display: flex;
   flex-wrap: wrap;

@@ -8,8 +8,8 @@
         data-i18n="description" data-i18n-attribute="content">
   <title data-i18n="title">Jeonse vs. Wolse · Rent comparison</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="./favicon.svg">
-  <link rel="stylesheet" href="./styles.css?v=33">
-  <script type="module" src="./app.js?v=32"></script>
+  <link rel="stylesheet" href="./styles.css?v=34">
+  <script type="module" src="./app.js?v=33"></script>
 </head>
 <body>
   <main class="page">
@@ -290,12 +290,11 @@
                    target="_blank" rel="noopener" data-i18n="rentCreditRate">Rent tax credit rate</a>
                 <div class="field" data-stepper="RentCreditRate">
                   <input id="rent-credit-rate" name="rentCreditRate" type="number" min="0" max="100" step="0.1" inputmode="decimal"
-                         value="15" autocomplete="off" aria-labelledby="rent-credit-rate-label" aria-describedby="rent-credit-rate-error rent-credit-hint">
+                         value="15" autocomplete="off" aria-labelledby="rent-credit-rate-label" aria-describedby="rent-credit-rate-error">
                   <span aria-hidden="true">%</span>
                 </div>
                 <p class="error" id="rent-credit-rate-error"></p>
               </div>
-              <p class="tax-credit-hint" id="rent-credit-hint" data-i18n="rentCreditHint">Use 17% for the lower-income tier or 0% if ineligible.</p>
             </div>
           </div>
         </section>
